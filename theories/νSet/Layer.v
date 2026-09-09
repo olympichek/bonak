@@ -1,6 +1,8 @@
-Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Logic Tactics HSet.
+From Bonak.Lib Require Import Nat Tactics.
 Import Logic.EqNotations.
+
+Set Warnings "-notation-overridden".
+From Bonak Require Import SigT HSet Notation RewLemmas.
 
 Set Primitive Projections.
 Set Printing Projections.

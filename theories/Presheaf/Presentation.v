@@ -8,8 +8,11 @@
     formalization of semi-simplicial and semi-cubical sets". *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics HSet Funext.
+From Bonak.Lib Require Import Nat Tactics.
+From Bonak Require Import SigT HSet Notation LeSProp.
 
+From Bonak.Lib Require Import Funext.
+From Bonak.Lib Require Import Funext.
 Import Logic.EqNotations.
 
 Set Primitive Projections.

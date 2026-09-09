@@ -1,8 +1,23 @@
 -R _build/default/theories Bonak
 -arg -noinit
 -arg -indices-matter
+
+theories/Category/Bicategory/Bicategory.v
+theories/Category/Bicategory/BicategoryEq.v
+theories/Category/Bicategory/HGpd2Cat.v
+theories/Category/Bicategory/IconPath.v
+theories/Category/Bicategory/LocallyDiscrete.v
+theories/Category/Bicategory/LocallyDiscretePseudofunctor.v
+theories/Category/Bicategory/PathDiagram.v
+theories/Category/Bicategory/PathDiagramLemmas.v
+theories/Category/Bicategory/PathDiagramPasting.v
+theories/Category/Bicategory/PathGroupoid.v
+theories/Category/Bicategory/Pseudofunctor.v
+theories/Category/Bicategory/PseudofunctorPasting.v
+theories/Category/Bicategory/UnivGpd2Cat.v
 theories/Category/Category.v
 theories/Category/CategoryEq.v
+theories/Category/Groupoid.v
 theories/Category/HSetCat.v
 theories/Equiv/Correspondence.v
 theories/Equiv/Dgn/Correspondence.v
@@ -19,23 +34,21 @@ theories/Equiv/PresheafRoundtrip.v
 theories/Equiv/νSetEquiv.v
 theories/Equiv/νSetOfPresheaf.v
 theories/Equiv/νSetRoundtrip.v
-theories/νSet/νDgnSet.v
-theories/νGpd/Layer.v
-theories/νGpd/Lemmas.v
-theories/νGpd/Pasting.v
-theories/νGpd/νGpd.v
-theories/νSet/Lemmas.v
-theories/νSet/Layer.v
-theories/νSet/νSet.v
+theories/Lib/CohShapes.v
+theories/Lib/Contractible.v
 theories/Lib/Datatypes.v
 theories/Lib/EqDec.v
 theories/Lib/Equiv.v
 theories/Lib/Funext.v
 theories/Lib/HGpd.v
 theories/Lib/HSet.v
+theories/Lib/LeSProp.v
 theories/Lib/Limit.v
 theories/Lib/Logic.v
 theories/Lib/Nat.v
+theories/Lib/NatLemmas.v
+theories/Lib/Notation.v
+theories/Lib/RewLemmas.v
 theories/Lib/SigT.v
 theories/Lib/Tactics.v
 theories/Lib/Univalence.v
@@ -53,4 +66,11 @@ theories/Presheaf/Presentation.v
 theories/Presheaf/Roundtrip.v
 theories/Presheaf/WordAction.v
 theories/Presheaf/νSemiShape.v
-paper/depstream.v
+theories/νGpd/Layer.v
+theories/νGpd/Lemmas.v
+theories/νGpd/Pasting.v
+theories/νGpd/νGpd.v
+theories/νSet/Layer.v
+theories/νSet/Lemmas.v
+theories/νSet/νDgnSet.v
+theories/νSet/νSet.v

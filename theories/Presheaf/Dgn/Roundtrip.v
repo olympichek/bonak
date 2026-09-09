@@ -1,8 +1,8 @@
 (** The normal-form action and restriction to generators are inverse. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics HSet Funext.
-
+From Bonak.Lib Require Import Nat Tactics.
+From Bonak.Lib Require Import HSet SigT Notation LeSProp Funext.
 From Bonak.Category Require Import Category CategoryEq HSetCat.
 From Bonak.Presheaf Require Import WordAction Roundtrip.
 From Bonak.Presheaf.Dgn Require Export Functor.

@@ -11,8 +11,7 @@
     stage in its endpoint index. The endpoint index directly determines the
     result type of the recursion. *)
 
-Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics SigT HSet.
+From Bonak.Lib Require Import Nat Tactics.
 Import Logic.EqNotations.
 
 From Bonak.νSet Require Import Layer νSet.

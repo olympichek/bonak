@@ -14,7 +14,7 @@
     numbered references below are to it. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Logic Tactics SigT.
+From Bonak.Lib Require Import Logic Tactics SigT Contractible.
 Import Logic.EqNotations.
 
 Set Primitive Projections.
@@ -52,6 +52,8 @@ Definition qinvEquiv {A B} (f: A -> B) (g: B -> A)
   eqvFun := f;
   eqvIsEquiv := {| linv := g; linvEq := Hgf; rinv := g; rinvEq := Hfg |};
 |}.
+
+Arguments qinvEquiv {A B} & f g Hgf Hfg.
 
 (** The canonical inverse: the left inverse, which is also a right inverse
     up to [secEq]. *)
@@ -157,7 +159,7 @@ Qed.
 
 Definition sigTEquivFst {A A': Type} {B: A' -> Type} (eA: Equiv A A'):
   Equiv {a: A &T B (eA a)} {a': A' &T B a'} :=
-  qinvEquiv (A := {a: A &T B (eA a)}) (B := {a': A' &T B a'})
+  qinvEquiv
     (fun x => (eA x.1; x.2))
     (fun x => ((toIsHAE eA).(haeInv) x.1;
       rew <- [B] ((toIsHAE eA).(haeSec) x.1) in x.2))
@@ -182,3 +184,20 @@ Definition rewEquiv {A: Type} (P: A -> Type) {x y: A} (e: x = y):
 Definition eqvInj {A B: Type} (e: Equiv A B) {x y: A} (q: e x = e y):
   x = y :=
   eq_sym (retEq e x) • (f_equal (invEq e) q • retEq e y).
+
+(** A candidate total space contracts onto its cells by path induction
+    on the identification of the candidate point with the cell's image. *)
+
+Lemma fillerContract {A B: Type} (F: A -> B)
+  (x: {D: B &T {d': A &T D = F d'}}):
+  ((F x.2.1; (x.2.1; eq_refl)): {D: B &T {d': A &T D = F d'}}) = x.
+Proof.
+  destruct x as (D, (d', e)). cbn.
+  now subst D.
+Qed.
+
+Definition fillerEquiv {A B: Type} (F: A -> B):
+  Equiv {D: B &T {d': A &T D = F d'}} A :=
+  qinvEquiv (fun x => x.2.1) (fun a => (F a; (a; eq_refl)))
+    (fillerContract F) (fun a => eq_refl).
+

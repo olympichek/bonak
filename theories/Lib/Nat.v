@@ -516,3 +516,88 @@ Proof.
   - simpl in E. rewrite (leR0Eq H) in E. now discriminate E.
   - now exact (IHq n H E).
 Defined.
+
+Definition lt (n m: nat): SProp := S n <= m.
+Infix "<" := lt: nat_scope.
+
+Lemma lt_irrefl (n: nat): n < n -> Empty_set.
+Proof.
+  induction n as [|n IH]; intro h.
+  - now destruct h.
+  - now exact (IH h).
+Defined.
+
+Lemma le_antisymm (m n: nat): m <= n -> n <= m -> m = n.
+Proof.
+  revert n. induction m as [|m IH]; intros [|n] h k.
+  - now reflexivity.
+  - now destruct k.
+  - now destruct h.
+  - now exact (f_equal S (IH n h k)).
+Defined.
+
+Lemma le_of_lt_succ_ne {k n} (h: k < S n) (ne: k <> n): k < n.
+Proof.
+  revert k h ne. induction n as [|n IH]; intros [|k] h ne.
+  - now destruct (ne eq_refl).
+  - now destruct h.
+  - now exact (@leR_O n).
+  - now exact (IH k h (fun e => ne (f_equal S e))).
+Defined.
+
+Fixpoint max (m n: nat): nat :=
+  match m, n with
+  | 0, _ => n
+  | _, 0 => m
+  | S m, S n => S (max m n)
+  end.
+
+Lemma le_max_l (m n: nat): m <= max m n.
+Proof.
+  revert n. induction m as [|m IH]; intros [|n].
+  - now exact sI.
+  - now exact sI.
+  - now exact (@leR_refl m).
+  - now exact (IH n).
+Defined.
+
+Lemma le_max_r (m n: nat): n <= max m n.
+Proof.
+  revert n. induction m as [|m IH]; intros [|n].
+  - now exact sI.
+  - now exact (@leR_refl n).
+  - now exact sI.
+  - now exact (IH n).
+Defined.
+
+Lemma max_lub (m n k: nat): m <= k -> n <= k -> max m n <= k.
+Proof.
+  revert n k. induction m as [|m IH]; intros [|n] [|k] hm hn; cbn in *; try assumption.
+  - now apply IH.
+Defined.
+
+Lemma add_0_r (n: nat): n + 0 = n.
+Proof. now exact (eq_sym (plus_n_O n)). Defined.
+
+Lemma add_succ_r (n m: nat): n + S m = S (n + m).
+Proof. now exact (eq_sym (plus_n_Sm n m)). Defined.
+
+Lemma add_1_r (n: nat): n + 1 = S n.
+Proof. now rewrite add_succ_r, add_0_r. Defined.
+
+Lemma add_comm (n m: nat): n + m = m + n.
+Proof.
+  induction n as [|n IH]; cbn.
+  - now exact (eq_sym (add_0_r m)).
+  - now rewrite add_succ_r, IH.
+Defined.
+
+Lemma add_assoc (n m k: nat): n + (m + k) = (n + m) + k.
+Proof. induction n as [|n IH]; cbn; [now reflexivity | now apply f_equal]. Defined.
+
+Lemma add_cancel_l (n m k: nat): k + n = k + m -> n = m.
+Proof.
+  induction k as [|k IH]; intro e.
+  - now exact e.
+  - now exact (IH (f_equal pred e)).
+Defined.

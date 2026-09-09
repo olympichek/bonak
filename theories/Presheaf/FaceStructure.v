@@ -5,6 +5,7 @@ Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat HSet.
 
 Set Primitive Projections.
+Set Universe Polymorphism.
 Set Printing Projections.
 
 Section FaceStructure.

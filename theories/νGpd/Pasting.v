@@ -1,11 +1,13 @@
 (** Pasting path comparisons, squares, and layer-coherence cells,
     with their dependent lifts. *)
 
-Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Logic Tactics SigT.
+From Bonak.Lib Require Import Nat Tactics.
 Import Logic.EqNotations.
 
-From Bonak.νSet Require Export Lemmas.
+Set Warnings "-notation-overridden".
+From Bonak Require Import SigT Notation RewLemmas.
+From Bonak.Lib Require Export CohShapes.
+Set Universe Polymorphism.
 
 (** Whiskering composes each boundary of a 2-cell with a fixed path.
     Composition is written in traversal order. *)
@@ -366,7 +368,7 @@ Proof.
       F (fun _ u => u) α (fun _ _ => eq_refl) e
       (rew_cohLayer_hex (P := P) (rf0 := r) (F := L) (G := R)
         (E1 := e) (C2 := p) (D2 := q) (C1 := v) (D1 := w) h H)) as Hlift.
-    rewrite <- Hlift. now exact (rew_opp_l _ _ _).
+    now exact (eq_sym (snd (@rew_swap _ _ _ _ (square_coherence_fill r g f j α e) _ _) Hlift)).
 Defined.
 
 (** Extend a layer-coherence cell along a path in its source, using the
@@ -473,11 +475,8 @@ Lemma dpath_change_natural {X A: Type} {P: X -> Type} {x y: X} {p: x = y}
   {a a': A} (s: a' = a):
   dpath_change (f_equal f s) (H a) (f_equal g s) = H a'.
 Proof.
-  unfold dpath_change.
-  rewrite eq_trans_assoc.
-  rewrite (square_coherence_fill f g (fun v => rew [P] p in v) (fun v => v) H s).
-  rewrite f_equal_id, <- eq_trans_assoc, eq_trans_sym_inv_r.
-  now apply eq_trans_refl_r.
+  destruct s. unfold dpath_change; cbn [f_equal eq_sym].
+  now rewrite eq_trans_refl_l, eq_trans_refl_r.
 Defined.
 
 (** Successive changes of endpoints compose their correction paths. *)

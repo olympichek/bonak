@@ -1,5 +1,4 @@
-Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Logic Tactics SigT HSet HGpd.
+From Bonak.Lib Require Import Nat Tactics.
 Import Logic.EqNotations.
 
 From Bonak.νSet Require Import Lemmas.

@@ -54,7 +54,7 @@ Ltac Corelib.Init.Ltac.easy_forward_decl ::= easy.
 
 Tactic Notation "now" tactic(t) := t; easy.
 
-Definition f_equal_app (A B: Type) (f g: A -> B) (x y: A)
+Polymorphic Definition f_equal_app (A B: Type) (f g: A -> B) (x y: A)
   (e: f = g) (e': x = y): f x = g y :=
   match e' in _ = a return f x = g a with
   | eq_refl => Logic.f_equal (fun h => h x) e

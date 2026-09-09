@@ -1,3 +1,6 @@
+From Bonak.Lib Require Import Nat Tactics.
+Import Logic.EqNotations.
+
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics SigT HSet Limit.
 From Bonak.νSet Require Import Lemmas Layer νSet.
@@ -592,6 +595,9 @@ Class CohReflRestrFrameAboveSupTypeBlock {p k} (deps: DepsRestr p k) := {
   CohReflRestrFrameAboveSupTypesDef: Type;
   ReflFramesAboveSDef: CohReflRestrFrameAboveSupTypesDef -> mkReflFrameAboveTypesS deps;
 }.
+
+(** The [restr-refl↑-sup] coherence on frames: an Above degeneracy commutes
+    with restrictions, all of which lie after the inserted direction. *)
 
 (** The [restr-refl↑-sup] coherence on frames: an Above degeneracy commutes
     with restrictions, all of which lie after the inserted direction. *)
@@ -1352,7 +1358,7 @@ Proof.
   - now exact (mkReflPaintingsBelow _ deps.(_extraDepsReflCohsSup)).
   - now apply mkIdRestrReflFramesBelow.
   - now apply mkReflFramesAbove.
-  - now apply mkIdRestrReflPaintingsBelow.
+  - now apply mkIdRestrReflPaintingsBelow. 
   - now apply mkCohReflRestrFramesBelowInf.
 Defined.
 
@@ -2735,6 +2741,9 @@ Definition mkDgnStepType p {C: νSet p} {D: νDgnSet p C}
       (C.(data) X.1) X.2 E (D.(dgnStepData) X.1 R.1 X.2 R.2) &T
     dgnCohLFromData
       (C.(data) X.1) X.2 E (D.(dgnStepData) X.1 R.1 X.2 R.2) dgnL }.
+
+(** Level [0]: there are no families below, so every list is empty, and
+    the step to the first family carries no degeneracies. *)
 
 (** Level [0]: there are no families below, so every list is empty, and
     the step to the first family carries no degeneracies. *)

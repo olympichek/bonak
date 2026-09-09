@@ -1,6 +1,7 @@
+(** Propositions and h-sets, with dependent sums and products. *)
+
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Logic Tactics Funext SigT EqDec Equiv Univalence.
-
 Import Logic.EqNotations.
 
 Set Primitive Projections.
@@ -26,7 +27,7 @@ Defined.
 
 Definition hunit@{m}: HSet@{m} := {|
   Dom := unit;
-  UIP := unit_UIP;
+  UIP := unit_UIP@{m};
 |}.
 
 Lemma hunit_ext (x y: hunit): x = y.
@@ -36,7 +37,7 @@ Defined.
 
 Definition hbool@{m}: HSet@{m} := {|
   Dom := bool;
-  UIP := bool_UIP;
+  UIP := bool_UIP@{m m m m};
 |}.
 
 (** [sigT] seen as a type constructor on [HSet] *)
@@ -65,7 +66,7 @@ Defined.
 Lemma sigT_UIP {A: HSet} {B: A -> HSet} (x y: {a: A &T B a}) (p q: x = y):
   p = q.
 Proof.
-  unshelve eapply sigT_decompose. now apply A. now apply (B y.1).
+  unshelve eapply sigT_decompose. now apply A.(UIP). now apply (B y.1).(UIP).
 Defined.
 
 Definition hsigT {A: HSet} (B: A -> HSet): HSet := {|
@@ -94,7 +95,7 @@ Proof.
   rewrite <- hpiT_decompose with (p := p),
           <- hpiT_decompose with (p := q).
   f_equal.
-  apply functional_extensionality_dep_good; intro a. now apply (B a).
+  apply functional_extensionality_dep_good; intro a. now apply (B a).(UIP).
 Qed.
 
 Definition hpiT {A: Type} (B: A -> HSet): HSet.
@@ -166,10 +167,8 @@ Defined.
 Definition prodSet (X Y: HSet): HSet :=
   {| Dom := X * Y; UIP := prodUIP |}.
 
-
-(** All path types in HSets are propositions, so an equivalence between
-    them needs only the two maps *)
-
+(** Paths in h-sets are propositions, so two maps between them induce
+    an equivalence. *)
 Definition pathEquiv {A: HSet} {x y x' y': A}
   (f: x = y -> x' = y') (g: x' = y' -> x = y):
   Equiv (x = y) (x' = y') :=
@@ -221,7 +220,8 @@ Definition fillerEquiv {A B: HSet} (F: A -> B):
     [UIP] field is proof-irrelevant ([eq_hprop_UIP]); functional
     extensionality proves equality of the transported fields. *)
 
-Definition hsetEqIntro (h1 h2: HSet) (p: h1.(Dom) = h2.(Dom)): h1 = h2.
+Polymorphic Definition hsetEqIntro (h1 h2: HSet)
+  (p: h1.(Dom) = h2.(Dom)): h1 = h2.
 Proof.
   destruct h1 as [d1 u1], h2 as [d2 u2]; cbn in p; destruct p.
   apply (f_equal (fun u => {| Dom := d1; UIP := u |})).
@@ -232,10 +232,10 @@ Proof.
   now apply (eq_hprop_UIP (u1 x y)).
 Defined.
 
-Definition hsetEq {h1 h2: HSet} (e: Equiv h1 h2): h1 = h2 :=
+Polymorphic Definition hsetEq {h1 h2: HSet} (e: Equiv h1 h2): h1 = h2 :=
   hsetEqIntro h1 h2 (ua e).
 
-Lemma hsetEqIntroRew (h1 h2: HSet) (p: h1.(Dom) = h2.(Dom)) (x: h1):
+Polymorphic Lemma hsetEqIntroRew (h1 h2: HSet) (p: h1.(Dom) = h2.(Dom)) (x: h1):
   rew [Dom] (hsetEqIntro h1 h2 p) in x = rew [fun T: Type => T] p in x.
 Proof.
   destruct h1 as [d1 u1], h2 as [d2 u2]; cbn in p; destruct p; cbn.
@@ -243,16 +243,17 @@ Proof.
   now apply rew_const.
 Qed.
 
-Lemma hsetEqRew {h1 h2: HSet} (e: Equiv h1 h2) (x: h1):
+Polymorphic Lemma hsetEqRew {h1 h2: HSet} (e: Equiv h1 h2) (x: h1):
   rew [Dom] (hsetEq e) in x = e x.
 Proof.
   unfold hsetEq. rewrite hsetEqIntroRew. now apply uaRew.
 Qed.
 
-Lemma hsetEqRewSym {h1 h2: HSet} (e: Equiv h1 h2) (x: h2):
+Polymorphic Lemma hsetEqRewSym {h1 h2: HSet} (e: Equiv h1 h2) (x: h2):
   rew [Dom] (eq_sym (hsetEq e)) in x = invEq e x.
 Proof.
   apply (eqvInj e).
   now exact (eq_sym (hsetEqRew e _)
     • (rew_sym_cancel_r (P := Dom) (hsetEq e) x • eq_sym (secEq e x))).
 Qed.
+

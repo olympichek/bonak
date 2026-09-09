@@ -20,10 +20,8 @@ Definition hpaths {A: HGpd} (x y: A): HSet := {|
   UIP := @GUIP A x y;
 |}.
 
-(** A transparent copy of [EqDec.UIP_dec] (Hedberg's theorem): the proof
-    chain of the prelude is [Qed]-opaque, which would leave normal forms of
-    groupoid-level coherences stuck on it. *)
-
+(** The transparent form of Hedberg's theorem keeps the contraction
+    of paths in [unit] computational. *)
 Section EqdepDec.
 
 Variable A: Type.
@@ -87,12 +85,13 @@ Defined.
 
 Definition gunit@{m}: HGpd@{m} := {|
   GDom := unit;
-  GUIP := unit_GUIP;
+  GUIP := unit_GUIP@{m};
 |}.
 
 
 (** [sigT] seen as a type constructor on [HGpd] *)
 
+(** Dependent sums of groupoids. *)
 Definition sigT_path_code {A: HGpd} {B: A -> HGpd} (x y: {a: A &T B a}):
   HSet :=
   hsigT (A := hpaths x.1 y.1)

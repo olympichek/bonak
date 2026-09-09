@@ -1,6 +1,7 @@
 From Bonak.Lib Require Import Logic.
 
 Set Implicit Arguments.
+Set Universe Polymorphism.
 
 Section EqdepDec.
   Variable A: Type.

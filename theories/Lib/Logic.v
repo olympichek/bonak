@@ -1,6 +1,7 @@
 From Bonak.Lib Require Export Datatypes.
 
 Set Implicit Arguments.
+Set Universe Polymorphism.
 
 Polymorphic Definition not (A: Type): Type := A -> Empty_set.
 
@@ -478,3 +479,7 @@ Lemma rew_between_const_r {T U: Type} (f: T -> U) {x y: T} (e: x = y) {u: U}
 Proof.
   destruct e; cbn. rewrite eq_trans_refl_l. reflexivity.
 Qed.
+
+Polymorphic Definition f_equal2 {A B C: Type} (f: A -> B -> C)
+  {x y: A} {u v: B} (p: x = y) (q: u = v): f x u = f y v.
+Proof. destruct p. destruct q. reflexivity. Defined.

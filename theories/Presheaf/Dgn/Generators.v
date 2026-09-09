@@ -1,8 +1,7 @@
 (** Generating cofaces and coordinate deletions of the ν-shape category. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat HSet.
-
+From Bonak.Lib Require Import Nat Tactics HSet SigT NatLemmas.
 From Bonak.Category Require Import Category.
 From Bonak.Presheaf.Dgn Require Export νShape.
 Set Primitive Projections.

@@ -41,6 +41,8 @@ Register nat as num.nat.type.
 Register O as num.nat.O.
 Register S as num.nat.S.
 
+Set Universe Polymorphism.
+
 Inductive sum (A B: Type): Type := inl: A -> sum A B | inr: B -> sum A B.
 
 Notation "x + y" := (sum x y): type_scope.
@@ -95,3 +97,7 @@ Definition snd {A B: Type} (p: prod A B): B := projT2 p.
 #[global] Hint Resolve tt pair inl inr: core.
 
 Definition id {A: Type} (x: A): A := x.
+
+Inductive option (A: Type): Type := Some: A -> option A | None: option A.
+Arguments Some {A} _.
+Arguments None {A}.
