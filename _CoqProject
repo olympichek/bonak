@@ -34,6 +34,7 @@ theories/Equiv/PresheafRoundtrip.v
 theories/Equiv/νSetEquiv.v
 theories/Equiv/νSetOfPresheaf.v
 theories/Equiv/νSetRoundtrip.v
+theories/Lib/BoolLemmas.v
 theories/Lib/CohShapes.v
 theories/Lib/Contractible.v
 theories/Lib/Datatypes.v
@@ -62,9 +63,16 @@ theories/Presheaf/Dgn/Roundtrip.v
 theories/Presheaf/Dgn/νShape.v
 theories/Presheaf/FaceStructure.v
 theories/Presheaf/Functor.v
+theories/Presheaf/GeneratorCoherence.v
+theories/Presheaf/Gpd/Correspondence.v
+theories/Presheaf/Gpd/Icon.v
+theories/Presheaf/Gpd/Presentation.v
+theories/Presheaf/Gpd/Pseudofunctor.v
+theories/Presheaf/Gpd/Roundtrip.v
 theories/Presheaf/Presentation.v
 theories/Presheaf/Roundtrip.v
 theories/Presheaf/WordAction.v
+theories/Presheaf/WordCoherence.v
 theories/Presheaf/νSemiShape.v
 theories/νGpd/Layer.v
 theories/νGpd/Lemmas.v
