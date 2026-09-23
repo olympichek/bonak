@@ -74,6 +74,7 @@ theories/Presheaf/Roundtrip.v
 theories/Presheaf/WordAction.v
 theories/Presheaf/WordCoherence.v
 theories/Presheaf/νSemiShape.v
+theories/νGpd/HGpdEq.v
 theories/νGpd/Layer.v
 theories/νGpd/Lemmas.v
 theories/νGpd/Pasting.v
