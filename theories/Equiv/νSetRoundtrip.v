@@ -13,7 +13,9 @@
     frame; it steps by [νFaceEq], every face of the two frames agreeing. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics SigT HSet Limit Equiv.
+From Bonak Require Import SigT RewLemmas HSet LeSProp NatLemmas Notation νSet.Layer
+  νSet Equiv.Face Presheaf.Presentation Equiv.νSetOfPresheaf Equiv.PresheafOfνSet Limit.
+From Bonak.Lib Require Import Equiv.
 
 From Bonak.νSet Require Import Layer νSet.
 From Bonak Require Import Face.

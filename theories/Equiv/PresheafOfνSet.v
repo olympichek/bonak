@@ -7,7 +7,8 @@
     as the exchange law. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics HSet Limit.
+From Bonak Require Import SigT HSet LeSProp NatLemmas Notation νSet.Layer
+  νSet Equiv.Face Presheaf.Presentation Equiv.νSetOfPresheaf Limit.
 
 From Bonak.νSet Require Import Layer νSet.
 From Bonak Require Import Face.

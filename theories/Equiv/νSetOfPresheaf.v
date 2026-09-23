@@ -9,8 +9,8 @@
     proof irrelevance removes dependence on the bound witnesses. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics SigT HSet Limit.
-From Bonak.νSet Require Import Lemmas Layer νSet.
+From Bonak Require Import SigT RewLemmas HSet LeSProp Notation νSet.Layer
+  νSet Equiv.Face Presheaf.Presentation Equiv.PresheafEquiv Limit.
 
 From Bonak Require Import Face.
 From Bonak.Presheaf Require Import Presentation.

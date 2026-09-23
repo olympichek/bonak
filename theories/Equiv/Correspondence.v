@@ -13,7 +13,10 @@
     extensionality. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Logic Univalence Equiv.
+From Bonak Require Import HSet Notation νSet.Layer Univalence
+  νSet Equiv.Face Presheaf.Presentation Equiv.PresheafEquiv Equiv.νSetOfPresheaf Equiv.PresheafOfνSet
+  Equiv.νSetRoundtrip Equiv.PresheafRoundtrip Limit.
+From Bonak.Lib Require Import Equiv.
 
 From Bonak.νSet Require Import Layer νSet.
 From Bonak Require Import Face.
