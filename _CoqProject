@@ -117,3 +117,5 @@ theories/νSet/Layer.v
 theories/νSet/Lemmas.v
 theories/νSet/νDgnSet.v
 theories/νSet/νSet.v
+theories/νStrictGpd/Layer.v
+theories/νStrictGpd/νStrictGpd.v
