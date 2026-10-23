@@ -88,6 +88,7 @@ theories/Lib/SigT.v
 theories/Lib/Tactics.v
 theories/Lib/Truncation.v
 theories/Lib/Univalence.v
+theories/Presheaf/CategoryAction.v
 theories/Presheaf/Correspondence.v
 theories/Presheaf/Dgn/Correspondence.v
 theories/Presheaf/Dgn/Functor.v
@@ -106,6 +107,10 @@ theories/Presheaf/Gpd/Pseudofunctor.v
 theories/Presheaf/Gpd/Roundtrip.v
 theories/Presheaf/Presentation.v
 theories/Presheaf/Roundtrip.v
+theories/Presheaf/StrictGpd/Correspondence.v
+theories/Presheaf/StrictGpd/Functor.v
+theories/Presheaf/StrictGpd/Presentation.v
+theories/Presheaf/StrictGpd/Roundtrip.v
 theories/Presheaf/WordAction.v
 theories/Presheaf/WordCoherence.v
 theories/Presheaf/νSemiShape.v
