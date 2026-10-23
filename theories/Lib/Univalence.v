@@ -30,3 +30,13 @@ Proof.
   now exact (f_equal (fun E: Equiv A B => E a) (secEq (uaEquiv A B) e)).
 Qed.
 
+(** Induction on equivalences. *)
+
+Polymorphic Definition equivInd {A: Type}
+  (P: forall B: Type, Equiv A B -> Type) (h: P A idEquiv)
+  {B: Type} (e: Equiv A B): P B e.
+Proof.
+  refine (rew [P B] (secEq (uaEquiv A B) e) in _).
+  change (P B (idToEquiv (ua e))).
+  generalize (ua e). intros p. destruct p. now exact h.
+Defined.

@@ -15,7 +15,7 @@
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
 From Bonak Require Import SigT RewLemmas HSet LeSProp Notation Limit Univalence
-  Lib.HGpd Lib.HGpdEq νGpd.Layer νGpd.Lemmas νGpd.Pasting νGpd.
+  Lib.HGpd νGpd.Layer νGpd.Lemmas νGpd.Pasting νGpd.
 From Bonak.Lib Require Import Equiv.
 From Bonak.Lib Require Import Funext.
 From Bonak.Equiv.Gpd Require νGpdEquiv.

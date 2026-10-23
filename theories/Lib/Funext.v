@@ -130,6 +130,14 @@ Proof.
   apply functional_extensionality_dep; intro x. now apply (contrUIP u).
 Qed.
 
+(** Dependent products of contractible types. *)
+Definition piContr {A: Type} {P: A -> Type} (c: forall x, Contr (P x)):
+  Contr (forall x, P x).
+Proof.
+  exists (fun x => (c x).1); intro f.
+  apply functional_extensionality_dep; intro x. now apply (c x).2.
+Defined.
+
 (** Functional extensionality as an induction principle
 
     To prove [P g h] for every function [g] and pointwise homotopy

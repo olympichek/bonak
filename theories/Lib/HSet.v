@@ -8,6 +8,15 @@ Set Primitive Projections.
 Set Printing Projections.
 Set Universe Polymorphism.
 
+(** Mere propositions and their dependent products. *)
+Definition IsHProp@{u} (A: Type@{u}): Type@{u} := forall x y: A, x = y.
+
+Lemma piHProp {A: Type} {P: A -> Type}
+  (h: forall x, IsHProp (P x)): IsHProp (forall x, P x).
+Proof.
+  intros f g. apply functional_extensionality_dep; intro x. now apply h.
+Qed.
+
 Record HSet := {
   Dom:> Type;
   UIP {x y: Dom} {h g: x = y}: h = g;
@@ -174,6 +183,22 @@ Defined.
 Definition prodSet (X Y: HSet): HSet :=
   {| Dom := X * Y; UIP := prodUIP |}.
 
+(** Equal dependent pairs over the same h-set element have equal second components. *)
+Lemma sigTSecond {A: HSet} {B: A -> Type} {x: A} {u v: B x}
+  (e: (x; u) = (x; v)): u = v.
+Proof.
+  pose proof (projT2_eq e) as h.
+  rewrite (@UIP A _ _ (projT1_eq e) eq_refl) in h. now exact h.
+Defined.
+
+(** Being an h-set is a property. *)
+Lemma uipProp {A: Type}
+  (p q: forall (x y: A) (u v: x = y), u = v): p = q.
+Proof.
+  repeat (apply functional_extensionality_dep; intro).
+  now apply (eq_hprop_UIP (p _ _)).
+Qed.
+
 (** Paths in h-sets are propositions, so two maps between them induce
     an equivalence. *)
 Definition pathEquiv {A: HSet} {x y x' y': A}
@@ -239,6 +264,16 @@ Proof.
   now apply (eq_hprop_UIP (u1 x y)).
 Defined.
 
+Polymorphic Lemma hsetEqIntroEta {A B: HSet} (p: A = B):
+  hsetEqIntro A B (f_equal Dom p) = p.
+Proof.
+  destruct p. destruct A as [A h]. unfold hsetEqIntro; cbn.
+  match goal with |- f_equal _ ?q = _ =>
+    assert (E: q = eq_refl) by (now apply (eq_hprop_UIP (@uipProp A)));
+    now rewrite E
+  end.
+Qed.
+
 Polymorphic Definition hsetEq {h1 h2: HSet} (e: Equiv h1 h2): h1 = h2 :=
   hsetEqIntro h1 h2 (ua e).
 
@@ -263,4 +298,62 @@ Proof.
   now exact (eq_sym (hsetEqRew e _)
     • (rew_sym_cancel_r (P := Dom) (hsetEq e) x • eq_sym (secEq e x))).
 Qed.
+
+Polymorphic Definition hsetEquivInd (A: HSet)
+  (P: forall B: HSet, Equiv A B -> Type) (h: P A idEquiv)
+  (B: HSet) (e: Equiv A B): P B e.
+Proof.
+  destruct A as [A u], B as [B v]. cbn in e.
+  revert v.
+  refine (equivInd (fun B e => forall v, P {| Dom := B; UIP := v |} e) _ e).
+  intro v.
+  assert (q: u = v).
+  { repeat (apply functional_extensionality_dep; intro).
+    now apply (eq_hprop_UIP (u _ _)). }
+  destruct q. now exact h.
+Defined.
+
+Polymorphic Definition hsetEquivContr (A B: HSet) (e: Equiv A B):
+  existT (fun C: HSet => Equiv A C) A idEquiv = (B; e) :=
+  hsetEquivInd A (fun B e =>
+    existT (fun C: HSet => Equiv A C) A idEquiv = (B; e)) eq_refl B e.
+
+Polymorphic Definition hsetFamilyEquivInd {I: Type} (H: I -> HSet)
+  (P: forall K: I -> HSet, (forall i, Equiv (H i) (K i)) -> Type)
+  (h: P H (fun _ => idEquiv)) (K: I -> HSet)
+  (e: forall i, Equiv (H i) (K i)): P K e.
+Proof.
+  assert (q: (fun i => existT (fun C: HSet => Equiv (H i) C) (H i) idEquiv)
+    = (fun i => (K i; e i))).
+  { apply functional_extensionality_dep. intro i. now apply hsetEquivContr. }
+  pose (r := f_equal (fun z: forall i, {C: HSet &T Equiv (H i) C} =>
+    existT (fun L: I -> HSet => forall i, Equiv (H i) (L i))
+      (fun i => (z i).1) (fun i => (z i).2)) q).
+  now exact (@eq_rect {L: I -> HSet &T forall i, Equiv (H i) (L i)}
+    (H; fun _ => idEquiv) (fun z => P z.1 z.2) h (K; e) r).
+Defined.
+
+Polymorphic Definition hsetFamilyEquivInd2 {I: Type} {J: I -> Type}
+  (H: forall i, J i -> HSet)
+  (P: forall K: forall i, J i -> HSet,
+    (forall i j, Equiv (H i j) (K i j)) -> Type)
+  (h: P H (fun _ _ => idEquiv)) (K: forall i, J i -> HSet)
+  (e: forall i j, Equiv (H i j) (K i j)): P K e :=
+  hsetFamilyEquivInd (fun z: {i: I &T J i} => H z.1 z.2)
+    (fun K e => P (fun i j => K (i; j)) (fun i j => e (i; j))) h
+    (fun z => K z.1 z.2) (fun z => e z.1 z.2).
+
+Polymorphic Definition hsetFamilyEquivInd4 {I: Type} {J: I -> Type}
+  {K: forall i, J i -> Type} {L: forall i j, K i j -> Type}
+  (H: forall i j k, L i j k -> HSet)
+  (P: forall R: forall i j k, L i j k -> HSet,
+    (forall i j k l, Equiv (H i j k l) (R i j k l)) -> Type)
+  (h: P H (fun _ _ _ _ => idEquiv)) (R: forall i j k, L i j k -> HSet)
+  (e: forall i j k l, Equiv (H i j k l) (R i j k l)): P R e :=
+  hsetFamilyEquivInd (fun z: {i: I &T {j: J i &T {k: K i j &T L i j k}}} =>
+      H z.1 z.2.1 z.2.2.1 z.2.2.2)
+    (fun R e => P (fun i j k l => R (i; (j; (k; l))))
+      (fun i j k l => e (i; (j; (k; l))))) h
+    (fun z => R z.1 z.2.1 z.2.2.1 z.2.2.2)
+    (fun z => e z.1 z.2.1 z.2.2.1 z.2.2.2).
 

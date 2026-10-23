@@ -13,7 +13,7 @@ Import Logic.EqNotations.
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Funext.
 From Bonak Require Import SigT RewLemmas HSet LeSProp Notation Funext Univalence
-  Lib.HGpd Lib.HGpdEq νGpd.Layer Presheaf.Gpd.Presentation.
+  Lib.HGpd νGpd.Layer Presheaf.Gpd.Presentation.
 From Bonak.Lib Require Import Equiv.
 
 From Bonak.Equiv.Gpd Require Import PathAlgebra.

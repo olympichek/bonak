@@ -23,3 +23,6 @@ Proof.
   now exact (contrPathEq H.1 H.2 p • eq_sym (contrPathEq H.1 H.2 q)).
 Qed.
 
+Definition retractContr {A B: Type} (f: A -> B) (g: B -> A)
+  (r: forall a, g (f a) = a) (c: Contr B): Contr A :=
+  (g c.1; fun a => f_equal g (c.2 (f a)) • r a).
