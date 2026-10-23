@@ -13,8 +13,9 @@
     function and the icon's components are reflexivity; the two axioms then
     read off directly as equalities of the remaining fields. *)
 
-Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
+Set Universe Polymorphism.
+Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import RewLemmas.
 From Bonak Require Import HSet Notation Funext.
 From Bonak Require Import Lib.HGpd.

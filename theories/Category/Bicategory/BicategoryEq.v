@@ -2,11 +2,10 @@
     the 1-cell operations; preservation of unitors and associators is an
     equality of 2-cells. *)
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Logic Tactics HSet Funext.
 From Bonak.Category Require Import CategoryEq.
 From Bonak.Category.Bicategory Require Export Bicategory.
-From Bonak.Lib Require Import Funext.
+Set Universe Polymorphism.
 Set Primitive Projections.
 Set Printing Projections.
 

@@ -5,8 +5,9 @@
     paths and the three coherence laws. The object family is kept as a
     parameter, so icons compare diagrams without transporting their objects. *)
 
-Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
+Set Universe Polymorphism.
+Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Logic Tactics HSet HGpd.
 From Bonak.Category Require Import Category.
 From Bonak.Lib Require Import HGpd.
