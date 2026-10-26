@@ -215,6 +215,8 @@ Class CohReflRestrFrameBelowInfTypeBlock {p k} (deps: DepsRestr p k) := {
   ReflFramesBelowDef: CohReflRestrFrameBelowInfTypesDef -> mkReflFrameBelowTypes deps;
 }.
 
+#[local] Arguments Build_CohReflRestrFrameBelowInfTypeBlock {p k} deps & _ _.
+
 #[local]
 Instance toDepsReflBelow {p k}
   (depsCohs: DepsCohs p k)
@@ -275,7 +277,7 @@ Fixpoint mkCohReflRestrFrameBelowInfTypesAndReflFramesBelow {p k}:
         let reflFrame0: forall i (Hi: i <= k),
           FramePrev (mkDepsRestr deps) -> FrameBase (mkDepsRestr deps) :=
           fun _ _ d => d in
-        ((tt; reflFrame0): mkReflFrameBelowTypes (mkDepsRestr deps))
+        (tt; reflFrame0)
     |}
   | S p =>
     fun deps reflFramesBelow reflPaintingsBelow =>
@@ -288,7 +290,7 @@ Fixpoint mkCohReflRestrFrameBelowInfTypesAndReflFramesBelow {p k}:
         let prevFrames := prev.(ReflFramesBelowDef) Q.1 in
         let reflFrame i (Hi: i <= k) d := (prevFrames.2 i.+1 (⇑ Hi) d.1;
           mkReflLayerBelow deps reflFramesBelow reflPaintingsBelow prev Q i Hi d.1 d.2) in
-        (prevFrames; reflFrame): mkReflFrameBelowTypes (mkDepsRestr deps)
+        (prevFrames; reflFrame)
     |}
   end.
 
@@ -596,8 +598,7 @@ Class CohReflRestrFrameAboveSupTypeBlock {p k} (deps: DepsRestr p k) := {
   ReflFramesAboveSDef: CohReflRestrFrameAboveSupTypesDef -> mkReflFrameAboveTypesS deps;
 }.
 
-(** The [restr-refl↑-sup] coherence on frames: an Above degeneracy commutes
-    with restrictions, all of which lie after the inserted direction. *)
+#[local] Arguments Build_CohReflRestrFrameAboveSupTypeBlock {p k} deps & _ _.
 
 (** The [restr-refl↑-sup] coherence on frames: an Above degeneracy commutes
     with restrictions, all of which lie after the inserted direction. *)
@@ -654,7 +655,7 @@ Fixpoint mkCohReflRestrFrameAboveSupTypesAndReflFramesAbove {p k}:
       ReflFramesAboveSDef _ :=
         let reflFrame0: mkReflFrameAboveTypeS (mkDepsRestr (CohsOfReflCohsInf deps)) :=
           fun i Hi d c => match Hi with end in
-        ((tt; reflFrame0): mkReflFrameAboveTypesS (mkDepsRestr (CohsOfReflCohsInf deps)))
+        (tt; reflFrame0)
     |}
   | p'.+1 => fun deps reflPaintingsAbove =>
     let prev := mkCohReflRestrFrameAboveSupTypesAndReflFramesAbove deps.(1) reflPaintingsAbove.1 in
@@ -666,8 +667,7 @@ Fixpoint mkCohReflRestrFrameAboveSupTypesAndReflFramesAbove {p k}:
         let reflFrame i (Hi: i.+1 <= p'.+1) d c :=
           (reflFramesAbove.2 i Hi d.1 (d.2; c);
            mkReflLayerAbove deps reflPaintingsAbove prev Q i (⇓ Hi) d.1 (d.2; c)) in
-        (prevReflFrames; reflFrame):
-          mkReflFrameAboveTypesS (mkDepsRestr (CohsOfReflCohsInf deps))
+        (prevReflFrames; reflFrame)
     |}
   end.
 
@@ -1985,6 +1985,7 @@ Inductive DepsReflCohs2Extension p: forall k (deps: DepsReflCohs2 p k), Type :=
   DepsReflCohs2Extension p.+1 k deps -> DepsReflCohs2Extension p k.+1 deps.(1)%depsreflcohs2.
 
 Arguments TopReflCoh2Dep {p deps}.
+#[local] Arguments TopReflCoh2Dep {p deps} & L cohL.
 Arguments AddReflCoh2Dep {p k}.
 
 Declare Scope extra_depsreflcohs2_scope.
@@ -2696,17 +2697,17 @@ Instance mkDgnData {p} (C: νSetData p)
   @Build_DgnData p.+1 (mkνSetData p C E) E'
     base
     (fun E'' L' cohL' => mkCohReflRestrPaintingsBelowInf (deps2 E'')
-      (TopReflCoh2Dep (deps := deps2 E'') L' cohL'.2))
+      (TopReflCoh2Dep L' cohL'.2))
     (fun E'' L' cohL' => mkCohReflRestrPaintingsBelowSup (deps2 E'')
-      (TopReflCoh2Dep (deps := deps2 E'') L' cohL'.2))
+      (TopReflCoh2Dep L' cohL'.2))
     (fun E'' L' cohL' => mkCohReflRestrPaintingsAboveSup (deps2 E'')
-      (TopReflCoh2Dep (deps := deps2 E'') L' cohL'.2))
+      (TopReflCoh2Dep L' cohL'.2))
     (fun E'' L' cohL' => mkCohReflBelowBelowPaintings (deps2 E'')
-      (TopReflCoh2Dep (deps := deps2 E'') L' cohL'.2))
+      (TopReflCoh2Dep L' cohL'.2))
     (fun E'' L' cohL' => mkCohReflAboveBelowPaintings (deps2 E'')
-      (TopReflCoh2Dep (deps := deps2 E'') L' cohL'.2))
+      (TopReflCoh2Dep L' cohL'.2))
     (fun E'' L' cohL' => mkCohReflAboveAbovePaintings (deps2 E'')
-      (TopReflCoh2Dep (deps := deps2 E'') L' cohL'.2)).
+      (TopReflCoh2Dep L' cohL'.2)).
 
 (** The degeneracy structure over a [νSet] truncated at dimension [p].
 
@@ -2742,8 +2743,7 @@ Definition mkDgnStepType p {C: νSet p} {D: νDgnSet p C}
     dgnCohLFromData
       (C.(data) X.1) X.2 E (D.(dgnStepData) X.1 R.1 X.2 R.2) dgnL }.
 
-(** Level [0]: there are no families below, so every list is empty, and
-    the step to the first family carries no degeneracies. *)
+#[local] Arguments Build_νSetData p & _ _ _ _ _ _.
 
 (** Level [0]: there are no families below, so every list is empty, and
     the step to the first family carries no degeneracies. *)
@@ -2751,10 +2751,9 @@ Definition mkDgnStepType p {C: νSet p} {D: νDgnSet p C}
 #[local]
 Definition mkνSetData0: νSetData 0 :=
   {|
-    frames := (tt: mkFrameTypes 0 0);
-    paintings := (tt: mkPaintingTypes 0 0 (tt: mkFrameTypes 0 0));
-    restrFrames :=
-      (tt: mkRestrFrameTypes (tt: mkPaintingTypes 0 0 (tt: mkFrameTypes 0 0)));
+    frames := tt;
+    paintings := tt;
+    restrFrames := tt;
     restrPaintings := fun _ => tt;
     cohFrames := fun _ => tt;
     cohPaintings := fun _ _ => tt;

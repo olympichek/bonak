@@ -220,11 +220,6 @@ Definition ana {T} (z: T.(stage) 0)
   (F: forall l (s: T.(stage) l), T.(datum) l s): Limit T 0 z :=
   ofChain (mkApprox z F) (fun l => T.(bondExtend) l _ _) 0.
 
-(** The datum of [ana] at the base is the one [F] produces there. *)
-Definition thisAna {T} (z: T.(stage) 0)
-  (F: forall l (s: T.(stage) l), T.(datum) l s): this (ana z F) = F 0 z :=
-  T.(headExtend) 0 z (F 0 z).
-
 Arguments ana {T} & z F.
 
 (** Extensionality
