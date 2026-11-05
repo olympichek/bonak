@@ -3,7 +3,7 @@
     completion is the given weak diagram; the presentation and indexed
     correspondences transfer this result. *)
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import HSet SigT Equiv Notation NatLemmas Truncation.
+From Bonak.Lib Require Import Logic Tactics HSet SigT Equiv Truncation Nat.
 From Bonak.Lib Require Import HGpd.
 From Bonak.Category Require Import Category.
 From Bonak.Presheaf Require Import νSemiShape.

@@ -2,7 +2,7 @@
     The components are functors; their naturality cells respect the unit
     paths and composition comparisons of the target diagram. *)
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import HSet Notation RewLemmas.
+From Bonak.Lib Require Import Logic Tactics HSet.
 From Bonak.Lib Require Import HGpd.
 From Bonak.Category.Groupoid Require Import SetBased.
 From Bonak.Category.Bicategory Require Import PathDiagram PathGroupoid.

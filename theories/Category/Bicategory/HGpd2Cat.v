@@ -1,8 +1,6 @@
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
-From Bonak.Lib Require Import HSet Notation RewLemmas.
-From Bonak.Lib Require Import Funext.
-From Bonak.Lib Require Import HGpd.
+From Bonak.Lib Require Import Logic Tactics HSet HGpd Funext RewLemmas.
 From Bonak.Category.Bicategory Require Export Bicategory.
 Set Primitive Projections.
 Set Printing Projections.

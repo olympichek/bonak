@@ -6,7 +6,7 @@
 
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
-From Bonak Require Import SigT RewLemmas HSet Notation Lib.HGpd.
+From Bonak Require Import SigT RewLemmas HSet Notation HGpd.
 From Bonak.Lib Require Import Equiv.
 From Bonak.Equiv.Gpd Require Import PathAlgebra.
 Import Logic.EqNotations.

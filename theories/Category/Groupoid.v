@@ -3,10 +3,8 @@
     is an equivalence, and the object type is a 1-type. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics Funext.
-From Bonak Require Import SigT HSet Notation.
-From Bonak Require Import Lib.HGpd.
-From Bonak.Lib Require Import Equiv Contractible.
+From Bonak.Lib Require Import Nat Tactics.
+From Bonak.Lib Require Import Logic Tactics SigT HSet HGpd Equiv Contractible Funext.
 From Bonak.Category Require Export Category.
 
 Set Primitive Projections.

@@ -15,7 +15,7 @@ From Bonak.Lib Require Import Nat Tactics.
 Import Logic.EqNotations.
 
 Set Warnings "-notation-overridden".
-From Bonak Require Import SigT LeSProp Notation RewLemmas Lib.HGpd νGpd.Layer
+From Bonak Require Import SigT LeSProp Notation RewLemmas HGpd νGpd.Layer
   νGpd.Lemmas νGpd.
 From Bonak.Equiv.Gpd Require Tower.
 

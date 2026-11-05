@@ -16,9 +16,7 @@
 From Bonak.Lib Require Import Nat Tactics.
 Set Universe Polymorphism.
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import RewLemmas.
-From Bonak Require Import HSet Notation Funext.
-From Bonak Require Import Lib.HGpd.
+From Bonak.Lib Require Import Logic Tactics HSet Funext HGpd RewLemmas.
 From Bonak.Category Require Import Category.
 From Bonak.Category.Bicategory Require Import Bicategory.
 

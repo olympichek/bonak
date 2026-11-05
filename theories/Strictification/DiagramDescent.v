@@ -1,7 +1,7 @@
 (** Coherent evaluations descend along componentwise weak equivalences.
     The comparison transformations are determined on represented objects. *)
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import SigT HSet Notation Equiv Funext RewLemmas Truncation.
+From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Funext Truncation RewLemmas.
 From Bonak.Lib Require Import HGpd.
 From Bonak.Strictification Require Import DiagramEvaluation.
 From Bonak.Category.Groupoid Require Import CompletionUniqueness Precomposition SetBased WeakEquivalence.

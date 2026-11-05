@@ -2,7 +2,7 @@
 
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
-From Bonak Require Import SigT RewLemmas HSet LeSProp NatLemmas Notation Lib.HGpd
+From Bonak Require Import SigT RewLemmas HSet LeSProp NatLemmas Notation HGpd
   νGpd.Layer νGpd.Lemmas νGpd Presheaf.Gpd.Presentation.
 From Bonak.Equiv.Gpd Require Import Face νGpdOfPresheaf PresheafOfνGpd νGpdEquiv.
 From Bonak.Equiv.Gpd.νGpdRoundtrip Require Import Exchange.
