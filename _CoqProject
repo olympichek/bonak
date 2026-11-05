@@ -45,6 +45,7 @@ theories/Category/Groupoid/SetBased.v
 theories/Category/Groupoid/StructureIdentity.v
 theories/Category/Groupoid/WeakEquivalence.v
 theories/Category/HSetCat.v
+theories/Category/SequentialFunctor.v
 theories/Category/UnivalenceFacts.v
 theories/Category/WeakEquivalence.v
 theories/Category/Yoneda.v
@@ -101,6 +102,7 @@ theories/Lib/Contractible.v
 theories/Lib/Datatypes.v
 theories/Lib/EqDec.v
 theories/Lib/Equiv.v
+theories/Lib/FinitePrefix.v
 theories/Lib/Funext.v
 theories/Lib/HGpd.v
 theories/Lib/HSet.v
@@ -111,6 +113,7 @@ theories/Lib/Nat.v
 theories/Lib/NatLemmas.v
 theories/Lib/Notation.v
 theories/Lib/RewLemmas.v
+theories/Lib/SequentialLimit.v
 theories/Lib/SigT.v
 theories/Lib/Tactics.v
 theories/Lib/Truncation.v

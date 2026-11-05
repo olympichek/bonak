@@ -355,3 +355,26 @@ Proof.
   - intro s. now exact (projT2_eq (h b s)).
 Defined.
 
+(** A dependent family of pairs is a pair of dependent families. *)
+
+Definition sigTPiEquiv {I: Type} {X: I -> Type}
+  {P: forall i, X i -> Type}:
+  Equiv {x: forall i, X i &T forall i, P i (x i)}
+    (forall i, {x: X i &T P i x}) :=
+  qinvEquiv (fun z i => (z.1 i; z.2 i))
+    (fun z => (fun i => (z i).1; fun i => (z i).2))
+    (fun _ => eq_refl) (fun _ => eq_refl).
+
+(** A path between dependent pairs consists of a path in the base and
+    a path in the fibre after transport. *)
+
+Definition sigTPathEquiv {X: Type} {P: X -> Type}
+  (u v: {x: X &T P x}):
+  Equiv (u = v) {p: u.1 = v.1 &T rew [P] p in u.2 = v.2}.
+Proof.
+  refine (qinvEquiv (fun p => (projT1_eq p; projT2_eq p))
+    (fun p => eq_sigT_uncurried u v p) _ _).
+  - intro p. now destruct p, u.
+  - destruct u as [x a], v as [y b]; intros [p q]; cbn in p, q.
+    now destruct q, p.
+Defined.

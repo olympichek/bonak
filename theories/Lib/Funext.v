@@ -138,6 +138,20 @@ Proof.
   apply functional_extensionality_dep; intro x. now apply (c x).2.
 Defined.
 
+(** Pointwise equivalences induce an equivalence of dependent products. *)
+
+Definition piEquiv {I: Type} {X Y: I -> Type}
+  (e: forall i, Equiv (X i) (Y i)):
+  Equiv (forall i, X i) (forall i, Y i).
+Proof.
+  refine (qinvEquiv (fun x i => e i (x i))
+    (fun y i => invEq (e i) (y i)) _ _).
+  - intro x. apply functional_extensionality_dep; intro i.
+    now apply retEq.
+  - intro y. apply functional_extensionality_dep; intro i.
+    now apply secEq.
+Defined.
+
 (** Functional extensionality as an induction principle
 
     To prove [P g h] for every function [g] and pointwise homotopy
