@@ -1,5 +1,4 @@
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation.
 From Bonak.Category Require Import Category Groupoid FunctorAlgebra.
 From Bonak.Category.Groupoid Require Import Precomposition WeakEquivalence.
@@ -17,7 +16,7 @@ Module CompletionUniqueness (T: PropositionalTruncation).
   Set Universe Polymorphism.
 
   Section Compare.
-  Context {G: Groupoid} {U V: UnivalentGroupoid}
+  Context {G: Groupoid} {U V: UnivGroupoid}
     (i: Functor G U) (wi: IsWeakEquivalence i)
     (j: Functor G V) (wj: IsWeakEquivalence j).
 

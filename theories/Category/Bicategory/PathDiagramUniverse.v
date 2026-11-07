@@ -3,10 +3,9 @@
     by preservation of path operations. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Logic Tactics Equiv HSet HGpd Funext.
 From Bonak.Category Require Import Category.
-From Bonak.Category.Bicategory Require Import HGpd2Cat PathDiagramLemmas
+From Bonak.Category.Bicategory Require Import HGpdBicat PathDiagramLemmas
    LocallyDiscretePseudofunctor LocallyDiscrete Pseudofunctor Pseudonatural.
 
 Set Universe Polymorphism.
@@ -109,8 +108,8 @@ Local Definition promoteDiagramFamily@{c h u v + | u <= v +} {C: Category@{c h}}
 
 (** Promote the target of a pseudofunctor on a locally discrete source. *)
 Definition promotePseudofunctor@{c h u v + | u <= v +} {C: Category@{c h}}
-  (F: Pseudofunctor (locallyDiscrete C) HGpd2Cat@{_ _ _ u _ _ _ _ _ _ _}):
-  Pseudofunctor (locallyDiscrete C) HGpd2Cat@{_ _ _ v _ _ _ _ _ _ _} :=
+  (F: Pseudofunctor (locallyDiscrete C) HGpdBicat@{_ _ _ u _ _ _ _ _ _ _}):
+  Pseudofunctor (locallyDiscrete C) HGpdBicat@{_ _ _ v _ _ _ _ _ _ _} :=
   expandPseudofunctor (promoteDiagramFamily (contractPseudofunctor F).(pfStr)).
 
 Section PromoteTransformation.

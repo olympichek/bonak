@@ -1,5 +1,4 @@
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation.
 From Bonak.Category Require Import Category HSetCat FunctorUnivalence Full
   Yoneda WeakEquivalence.
@@ -29,7 +28,7 @@ Module CategoryCompletion (T: PropositionalTruncation).
     subtypeCategory (functorCategory (Op C) HSetCat) (MerelyRepresentable C).
 
   Definition completionUnivalence (C: Category):
-    IsUnivalentCategory (completionCategory C) :=
+    IsUnivCategory (completionCategory C) :=
     subtypeCategoryUnivalence _ (functorCategoryUnivalence hsetCategoryUnivalence)
       (MerelyRepresentable C) (fun P => merelyProp _).
 

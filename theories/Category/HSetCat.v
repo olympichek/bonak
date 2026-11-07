@@ -1,5 +1,4 @@
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Univalence Funext.
 From Bonak.Category Require Import Category.
 Set Primitive Projections.
@@ -62,6 +61,6 @@ Proof.
   rewrite setIdToIsoPoint. now apply hsetEqRew.
 Qed.
 
-Definition hsetCategoryUnivalence: IsUnivalentCategory HSetCat :=
+Definition hsetCategoryUnivalence: IsUnivCategory HSetCat :=
   fun A B => equivFibers (qinvEquiv (@idToIso HSetCat A B) (@setIsoPath A B)
     setIsoPathRet setIsoPathSec).

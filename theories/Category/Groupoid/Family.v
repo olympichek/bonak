@@ -1,7 +1,6 @@
 (** Displayed groupoids with h-set object fibers and h-set arrows.
     Each arrow records its image in the base; no lift is required. *)
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Logic Tactics HSet SigT.
 From Bonak.Category.Groupoid Require Export Strict.
 Set Primitive Projections.
@@ -32,7 +31,7 @@ Record Family {G: StrictGroupoid} := {
 Arguments Family G : clear implicits.
 
 Definition total {G: StrictGroupoid} (E: Family G): StrictGroupoid := {|
-  strictGroupoid := {| gcat := {|
+  strictGroupoid := {| groupoid := {|
     CObj := {x: G &T E.(dobj) x};
     CHom a b := E.(dhom) a.2 b.2;
     cid a := E.(did) a.2;

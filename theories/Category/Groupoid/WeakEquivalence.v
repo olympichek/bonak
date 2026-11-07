@@ -1,7 +1,6 @@
 (** Weak equivalences retain full faithfulness as equivalence of hom-types
     and essential surjectivity as mere existence of representatives. *)
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation HGpd.
 From Bonak.Category Require Import Groupoid.
 From Bonak.Category.Groupoid Require Import Strict.
@@ -60,7 +59,7 @@ Module GroupoidSetCovers (T: PropositionalTruncation).
 
   Definition SetsCover1Types: Type := forall X: HGpd, merely (SetCover X).
 
-  Definition weakEquivalenceCover {G: StrictGroupoid} (U: UnivalentGroupoid)
+  Definition weakEquivalenceCover {G: StrictGroupoid} (U: UnivGroupoid)
     (F: Functor G U) (w: W.IsWeakEquivalence F): SetCover U.(CObj).
   Proof.
     refine (strictGroupoidObjects G; (F.(fobj); _)).
