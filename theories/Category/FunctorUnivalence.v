@@ -3,9 +3,8 @@
     their objectwise isomorphisms, then their forced action on arrows. *)
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
-From Bonak.Lib Require Import SigT HSet Notation Equiv Contractible.
-From Bonak.Category Require Import Category CategoryEq UnivalenceFacts.
-From Bonak.Lib Require Import Funext.
+From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Contractible Funext.
+From Bonak.Category Require Import Category CategoryEq.
 Set Primitive Projections.
 Set Universe Polymorphism.
 

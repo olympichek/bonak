@@ -1,7 +1,7 @@
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics Funext.
-From Bonak.Lib Require Import SigT HSet Notation Equiv Truncation.
-From Bonak.Category Require Import Category Groupoid UnivalenceFacts FunctorUnivalence.
+From Bonak.Lib Require Import Nat Tactics.
+From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation Funext.
+From Bonak.Category Require Import Category Groupoid FunctorUnivalence.
 From Bonak.Category.Groupoid Require Import WeakEquivalence Descent.
 Set Primitive Projections.
 Set Universe Polymorphism.

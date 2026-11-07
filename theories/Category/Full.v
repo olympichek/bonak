@@ -1,7 +1,7 @@
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
-From Bonak.Lib Require Import SigT HSet Notation Contractible.
-From Bonak.Category Require Import Category UnivalenceFacts.
+From Bonak.Lib Require Import Logic Tactics SigT HSet Contractible.
+From Bonak.Category Require Import Category.
 Set Primitive Projections.
 Set Universe Polymorphism.
 
