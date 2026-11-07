@@ -6,8 +6,7 @@
     and [k] variable positions. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat HSet.
-
+From Bonak.Lib Require Import Nat Tactics HSet SigT NatLemmas.
 From Bonak.Category Require Import Category.
 From Bonak.Presheaf Require Export νSemiShape.
 Set Primitive Projections.
@@ -197,3 +196,53 @@ Arguments shapeFace {A p n} f.
 Arguments shapeMask {A p n} d.
 Arguments cross {A m k l} f d.
 Arguments shapeSandwich {A p k l n} r f s.
+
+(** Univalence: an isomorphism relates equal ranks and an automorphism is the
+    identity, so object paths and isomorphisms agree. *)
+
+(** The middle rank of a shape is bounded by its source and target ranks. *)
+
+Record ShapeBounds (k p n: nat): SProp := {
+  shapeSourceBound: k <= p;
+  shapeTargetBound: k <= n;
+}.
+Arguments shapeSourceBound {k p n} _.
+Arguments shapeTargetBound {k p n} _.
+
+Definition shapeBound {A: HSet} {p n} (s: Shape A p n): ShapeBounds s.1 p n :=
+  {| shapeSourceBound := wordBound (fst s.2);
+     shapeTargetBound := wordBound (snd s.2) |}.
+
+(** A shape that has a left inverse retains every position of its source. *)
+
+Lemma shapeSectionRank {A: HSet} {p n} (f: Shape A p n) (g: Shape A n p)
+  (e: shapeComp f g = shapeId p): p <= f.1.
+Proof.
+  now exact (leR_eq (f_equal (fun s => s.1) e)
+    (shapeSourceBound (shapeBound (cross (snd f.2) (fst g.2))))).
+Defined.
+
+Lemma νShapeIsoPath {A: HSet} (p n: nat) (i: Iso (νShape A) p n): p = n.
+Proof.
+  destruct i as [f [g r l]]; cbn in *.
+  apply Nat.le_antisymm.
+  - now exact (leR_trans (shapeSectionRank f g r)
+      (shapeTargetBound (shapeBound f))).
+  - now exact (leR_trans (shapeSectionRank g f l)
+      (shapeTargetBound (shapeBound g))).
+Defined.
+
+Lemma νShapeIsoEndo {A: HSet} (p: nat) (i: Iso (νShape A) p p):
+  i.(isoHom) = shapeId p.
+Proof.
+  destruct i as [f [g r l]]; cbn in *.
+  pose proof (shapeSectionRank f g r) as h.
+  destruct f as [k [m w]]; cbn in h.
+  assert (e: k = p) by now exact (Nat.le_antisymm _ _ (wordBound m) h).
+  subst k. rewrite (wordEndId p m), (wordEndId p w).
+  now reflexivity.
+Defined.
+
+Definition νShapeUnivalence (A: HSet): IsUnivalentCategory (νShape A) :=
+  categoryUnivalenceFromIdentityIsos (νShape A) (@natUIP)
+    νShapeIsoPath νShapeIsoEndo.
