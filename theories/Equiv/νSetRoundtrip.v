@@ -307,7 +307,7 @@ Definition fgPathStep {m} {XpA XpB: (νSetAt m.+1).(prefix)} (e: XpA = XpB)
   (FRT: FrtInv e T SB HD):
   ((XpA; mkPshFiller (g X) (towerPshDeps (g X) T)): (νSetAt m.+2).(prefix))
   = (XpB; this SB) :=
-  extendCong (T := νSetChain) e (νFillerEq e (fgThis e T SB HD FRT)).
+  extendCong (T := νSetTel) e (νFillerEq e (fgThis e T SB HD FRT)).
 
 (** The bottom face of [g X] at the position, as [νFace] along an
     arbitrary chain from the position's top: the fuel-synthesized package
@@ -398,7 +398,7 @@ Definition fgThis0:
 
 Definition fgPathStep0:
   ((tt; pshFiller0 (g X)): (νSetAt 1).(prefix)) = (tt; this X) :=
-  extendCong (T := νSetChain) fgPrefix0 (νFillerEq fgPrefix0 fgThis0).
+  extendCong (T := νSetTel) fgPrefix0 (νFillerEq fgPrefix0 fgThis0).
 
 (** The level-1 base case of [fgFrameStep]. The only chain from stage 0 is
     empty, so both applications of [νFace] reduce by conversion. *)
@@ -427,11 +427,17 @@ Qed.
 
 (** The chain of prefix paths
 
-    The paths are produced level by level by [limitEqOfPositions], over
-    the presheaf positions [(pshApprox (g X) m; pshFrom (g X) m)], which
-    unfold one level up to the next position by conversion, because
-    [pshApprox] bonds by [eq_refl]. The state carries the frame
-    identification, which steps definitionally on the presheaf side,
+    The paths are produced level by level by a chain fixpoint whose state
+    carries what the next level needs: the frame identification, and the
+    identification of the presheaf-side approximation with the one
+    [νSetPack] reaches.
+
+    [νSetPack m (f (g X))] and [(pshApprox (g X) m; pshFrom (g X) m)] are
+    two recursions on [m] that agree, but neither reduces at a variable
+    level, so the state also carries their identification. It is [eq_refl]
+    at every level: once the two agree at [m], the [νSetPack] step is the
+    presheaf step by conversion, because [pshApprox] bonds by [eq_refl].
+    The presheaf-side state steps definitionally in the same way,
     [pshTw (g X) m.+1] being
     [towerStep (g X) (pshTw (g X) m) (pshTwRp (g X) m)]. *)
 
@@ -441,38 +447,66 @@ Fixpoint descAt (m: nat): Desc ((νSetPack m X).2) :=
   | S m => DescS (descAt m)
   end.
 
-(** The state: at level [0] the prefix path is the canonical one, above
-    it the frame identification. *)
+Definition FgState (m: nat)
+  (P: {Xp: (νSetAt m.+1).(prefix) &T νSetFrom m.+1 Xp})
+  (e: P.1 = (νSetPack m.+1 X).1): Type :=
+  { HP: (pshApprox (g X) m.+1; pshFrom (g X) m.+1) = P &T
+    FrtInv (rew <- [fun Q: {Xp: (νSetAt m.+1).(prefix) &T νSetFrom m.+1 Xp}
+                      => Q.1 = (νSetPack m.+1 X).1] HP in e)
+      (pshTw (g X) m) ((νSetPack m.+1 X).2) (descAt m.+1) }.
 
-Definition FgState (m: nat): pshApprox (g X) m = (νSetPack m X).1 -> Type :=
-  match m with
-  | 0 => fun e => e = fgPrefix0
-  | S m => fun e =>
-      FrtInv e (pshTw (g X) m) ((νSetPack m.+1 X).2) (descAt m.+1)
-  end.
+(** The level step: it extends the prefix path by the level's filler path
+    and rebuilds the state one level up, with the identification of the
+    two approximations consumed first so that the filler equivalence is
+    the presheaf-side one. *)
 
-(** The level step: the filler path of [fgThis] and the frame
-    identification one level up. *)
-
-Lemma fgStep (m: nat) (e: pshApprox (g X) m = (νSetPack m X).1)
-  (s: FgState m e):
-  { h: rew [νFillerType] e in this (pshFrom (g X) m)
-       = this (νSetPack m X).2 &T
-    FgState m.+1 (extendCong (T := νSetChain) e h) }.
+Lemma fgStep (m: nat)
+  (P: {Xp: (νSetAt m.+1).(prefix) &T νSetFrom m.+1 Xp})
+  (e: P.1 = (νSetPack m.+1 X).1) (s: FgState m P e):
+  { E: νFillerEqvType e (this P.2) (this ((νSetPack m.+1 X).2)) &T
+    FgState m.+1 ((P.1; this P.2); next P.2)
+      (extendCong (T := νSetTel) e (νFillerEq e E)) }.
 Proof.
-  destruct m as [|m]; cbn in s.
-  - subst e. now exact (νFillerEq fgPrefix0 fgThis0; fgFrameStep0).
-  - now exact
-      (νFillerEq e (fgThis e (pshTw (g X) m) ((νSetPack m.+1 X).2)
-         (descAt m.+1) s);
-       fgFrameStep e (pshTw (g X) m) (pshTwRp (g X) m)
-         ((νSetPack m.+1 X).2) (descAt m.+1) s).
+  destruct s as (HP, s); revert e s; destruct HP; intros e s; cbn in s |- *.
+  now exact
+    (fgThis e (pshTw (g X) m) ((νSetPack m.+1 X).2) (descAt m.+1) s;
+     (eq_refl;
+      fgFrameStep e (pshTw (g X) m) (pshTwRp (g X) m)
+        ((νSetPack m.+1 X).2) (descAt m.+1) s)).
 Defined.
 
-Definition fg: f (g X) = X :=
-  limitEqOfPositions (T := νSetChain)
-    (fun m => (pshApprox (g X) m; pshFrom (g X) m))
-    (fun _ => eq_refl) X FgState eq_refl fgStep.
+Fixpoint fgChain (m: nat):
+  {e: (νSetPack m.+1 (f (g X))).1 = (νSetPack m.+1 X).1 &T
+   FgState m (νSetPack m.+1 (f (g X))) e} :=
+  match m with
+  | 0 => (fgPathStep0; (eq_refl; fgFrameStep0))
+  | S m =>
+    let s := fgChain m in
+    let E := fgStep m (νSetPack m.+1 (f (g X))) s.1 s.2 in
+    (extendCong (T := νSetTel) s.1 (νFillerEq s.1 E.1); E.2)
+  end.
+
+Definition fgPrefix (m: nat):
+  (νSetPack m (f (g X))).1 = (νSetPack m X).1 :=
+  match m with
+  | 0 => fgPrefix0
+  | S m => (fgChain m).1
+  end.
+
+(** Each path is the extension of the one below, so its first projection
+    is the one below ([extendCongFst]). *)
+
+Lemma fgPrefixBond (m: nat):
+  f_equal (fun Xp: (νSetAt m.+1).(prefix) => Xp.1) (fgPrefix m.+1) =
+  fgPrefix m.
+Proof.
+  destruct m as [|m].
+  - now exact (extendCongFst fgPrefix0 (νFillerEq fgPrefix0 fgThis0)).
+  - now exact (extendCongFst (fgChain m).1 (νFillerEq (fgChain m).1
+      (fgStep m (νSetPack m.+1 (f (g X))) (fgChain m).1 (fgChain m).2).1)).
+Qed.
+
+Definition fg: f (g X) = X := νSetsEqFromPaths fgPrefix fgPrefixBond.
 End FG.
 
 End νSetRoundtripOn.
