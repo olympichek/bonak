@@ -259,7 +259,7 @@ Definition fgStepAt n (e: pshDgnApprox psh dgn n = (νDgnPack n X).1)
          ((this (pshFrom psh n); L): dgnIncrType (pshDgnApprox psh dgn n))
        = this (νDgnPack n X).2 &T
     FgTotal n (f_equal (fun Z: DgnPrefix n.+1 => Z.1)
-      (extendCong (T := dgnChain) e h)) }.
+      (extendCong (T := νDgnSetTel) e h)) }.
 Proof.
   exists (dgnIncrEq e (a := (this (pshFrom psh n); L))
     (b := this (νDgnPack n X).2) (fgFillerPath n e HF) el).
@@ -295,7 +295,7 @@ Definition fgStep n (e: pshDgnApprox psh dgn n = (νDgnPack n X).1)
     FgState n.+1
       (rew <- [fun P: DgnPosition n.+1 => P.1 = (νDgnPack n.+1 X).1]
          fgPositionNext n in
-       (extendCong (T := dgnChain) e h:
+       (extendCong (T := νDgnSetTel) e h:
          (dgnPositionNext n (pshDgnPosition psh dgn n)).1 = _)) }.
 Proof.
   destruct n as [|n].
@@ -305,7 +305,7 @@ Proof.
 Defined.
 
 Definition fg: f psh dgn = X :=
-  limitEqOfPositions (T := dgnChain) (pshDgnPosition psh dgn)
+  limitEqOfPositions (T := νDgnSetTel) (pshDgnPosition psh dgn)
     fgPositionNext X FgState tt fgStep.
 
 End FG.

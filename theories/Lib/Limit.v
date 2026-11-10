@@ -31,7 +31,9 @@
     same stage are equal as soon as their families of stages are, coherently
     with the two fields. It assumes functional extensionality.
     [limitEqOfChain] derives it from a chain of paths between the finite
-    unfoldings, each extending the one below by a path between the data. *)
+    unfoldings, each extending the one below by a path between the data,
+    and [limitEqOfPositions] runs such a chain over a family of positions
+    standing in for the unfoldings of the first limit. *)
 
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics Funext.
@@ -406,3 +408,108 @@ Definition limitEqOfChain: L1 = L2 :=
       (step m (limitChain m).1 (limitChain m).2).1).
 
 End Chain.
+
+(** Chains over positions
+
+    The unfoldings [limitPack m L] are a recursion on [m], so at a variable
+    level they are not convertible with a family of positions [Q] computed
+    by another recursion, even when the two agree at every numeral. If
+    [Q 0] is the limit itself and [QS] identifies each [Q m.+1] with the
+    one-step unfolding of [Q m] — by [eq_refl] when [Q m] is [ofChain] of a
+    family whose bonding coherence is [eq_refl] — the chain can be run over
+    [Q]. The state passed to [limitEqOfChain] pairs an identification of
+    the unfolding with [Q m] with a state [S] over [Q m]; each step
+    eliminates the identification, so that [step] sees [Q m] in place of
+    the unfolding, and carries [S] one level up along [QS]. *)
+
+Section Positions.
+Context {T: Telescope} (Q: forall m, {t: T.(stage) m &T Limit T m t})
+  (QS: forall m, Q m.+1 = (extend (Q m).1 (this (Q m).2); next (Q m).2))
+  (L: Limit T 0 (Q 0).1)
+  (S: forall m, (Q m).1 = (limitPack m L).1 -> Type)
+  (s0: S 0 eq_refl)
+  (step: forall m (e: (Q m).1 = (limitPack m L).1), S m e ->
+    { h: rew [T.(datum) m] e in this (Q m).2 = this (limitPack m L).2 &T
+      S m.+1 (rew <- [fun P: {t: T.(stage) m.+1 &T Limit T m.+1 t} =>
+                        P.1 = (limitPack m.+1 L).1] QS m in
+        (extendCong e h:
+          (extend (Q m).1 (this (Q m).2); next (Q m).2).1 = _)) }).
+
+Definition PositionState m (P: {t: T.(stage) m &T Limit T m t})
+  (e: P.1 = (limitPack m L).1): Type :=
+  { HP: Q m = P &T
+    S m (rew <- [fun P: {t: T.(stage) m &T Limit T m t} =>
+                   P.1 = (limitPack m L).1] HP in e) }.
+
+Definition positionStep m (P: {t: T.(stage) m &T Limit T m t})
+  (e: P.1 = (limitPack m L).1) (st: PositionState m P e):
+  { h: rew [T.(datum) m] e in this P.2 = this (limitPack m L).2 &T
+    PositionState m.+1 (extend P.1 (this P.2); next P.2) (extendCong e h) }.
+Proof.
+  destruct st as (HP, st); revert e st; destruct HP; intros e st.
+  now exact ((step m e st).1; (QS m; (step m e st).2)).
+Defined.
+
+Definition limitEqOfPositions: (Q 0).2 = L :=
+  limitEqOfChain (Q 0).2 L (fun m => PositionState m (limitPack m (Q 0).2))
+    (eq_refl; s0) (fun m => positionStep m (limitPack m (Q 0).2)).
+
+End Positions.
+
+(** Bisimulation
+
+    A bisimulation structure says what it means for two data over
+    identified stages to correspond ([datumEqv]) and how such a
+    correspondence yields an identification of them ([datumEq]). With
+    proof irrelevance at the base stage, that generates a relation on
+    stages at every level together with its conversion into an equality,
+    the two by mutual recursion on the level. *)
+
+Record Bisimulation (T: Chain) := {
+  stageIrr: forall x y: T.(stage) 0, x = y;
+  datumEqv m (sA sB: T.(stage) m) (e: sA = sB):
+    T.(datum) m sA -> T.(datum) m sB -> Type;
+  datumEq m (sA sB: T.(stage) m) (e: sA = sB)
+    (dA: T.(datum) m sA) (dB: T.(datum) m sB):
+    datumEqv m sA sB e dA dB -> rew [T.(datum) m] e in dA = dB;
+}.
+
+Arguments stageIrr {T} _ _ _.
+Arguments datumEqv {T} _ m {sA sB} e _ _.
+Arguments datumEq {T} _ m {sA sB} e {dA dB} _.
+
+(** The relation at a level, mutually with its conversion to equality:
+    at [0] it is trivial and the conversion is proof irrelevance; one level
+    up it pairs a relation on the truncations with a correspondence of the
+    heads over the equality that relation yields. *)
+
+Record RelPack (T: Chain) (m: nat) := {
+  RelDef: T.(stage) m -> T.(stage) m -> Type;
+  relEqDef: forall sA sB, RelDef sA sB -> sA = sB;
+}.
+
+Arguments RelDef {T m} _ _ _.
+Arguments relEqDef {T m} _ {sA sB} _.
+
+Fixpoint relAt {T} (B: Bisimulation T) (m: nat): RelPack T m :=
+  match m return RelPack T m with
+  | 0 => Build_RelPack T 0 (fun _ _ => unit) (fun sA sB _ => B.(stageIrr) sA sB)
+  | S m => let prev := relAt B m in
+      Build_RelPack T m.+1
+        (fun sA sB => { r: prev.(RelDef) (bond sA) (bond sB) &T
+          B.(datumEqv) m (prev.(relEqDef) r) (head sA) (head sB) })
+        (fun sA sB r =>
+          rew [fun t => t = sB] T.(extendHead) m sA in
+            (extendCong (prev.(relEqDef) r.1) (B.(datumEq) m _ r.2)
+             • T.(extendHead) m sB))
+  end.
+
+Definition Rel {T} (B: Bisimulation T) (m: nat):
+  T.(stage) m -> T.(stage) m -> Type := (relAt B m).(RelDef).
+
+Definition relEq {T} (B: Bisimulation T) {m} {sA sB: T.(stage) m}
+  (r: Rel B m sA sB): sA = sB := (relAt B m).(relEqDef) r.
+
+(** Stepping the relation is left to the instance: [Rel] one level up
+    mentions [bond] of the extended stage, which reduces to the stage below
+    only when the chain's [bondExtend] is [eq_refl]. *)
