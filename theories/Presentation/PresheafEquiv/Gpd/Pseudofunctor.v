@@ -6,7 +6,7 @@ Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import RewLemmas.
 From Bonak Require Import HSet Notation LeSProp Funext.
-From Bonak Require Import HGpd νGpd.Pasting.
+From Bonak Require Import HGpd.
 From Bonak.Presentation.Gpd Require Export Presentation.
 
 From Bonak.Category Require Import Category.
