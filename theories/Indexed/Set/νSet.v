@@ -1,6 +1,8 @@
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics SigT HSet Limit.
-From Bonak.νSet Require Import Lemmas Layer.
+From Bonak.Lib Require Import Nat Tactics.
+From Bonak.Lib Require Import SigT.
+From Bonak.Indexed.Set Require Import Layer.
+From Bonak.Lib Require Import RewLemmas HSet Notation LeSProp Limit.
 
 Set Primitive Projections.
 Set Printing Projections.

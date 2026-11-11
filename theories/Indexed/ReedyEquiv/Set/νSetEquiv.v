@@ -15,10 +15,11 @@ From Bonak.Lib Require Import Nat Tactics.
 Import Logic.EqNotations.
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics Funext HSet Limit Equiv.
-Import Logic.EqNotations.
-
-From Bonak.νSet Require Import Layer νSet.
+From Bonak.Lib Require Import Funext.
+From Bonak.Lib Require Import SigT RewLemmas HSet LeSProp Notation Univalence.
+From Bonak.Indexed.Set Require Import Layer νSet.
+From Bonak.Lib Require Import Limit.
+From Bonak.Lib Require Import Equiv.
 
 Set Primitive Projections.
 Set Printing Projections.

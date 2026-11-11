@@ -7,9 +7,16 @@ Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import HSet SigT Equiv Truncation.
 From Bonak.Presheaf.Strictification Require Import DiagramCompletion Transport.
-From Bonak.Reedy Require Import Strictification.
-From Bonak.νStrictGpd Require Import Layer νStrictGpd.
-From Bonak.νGpd Require Import Layer νGpd.
+From Bonak.Reedy Require Import MatchingSystem Strictification.
+From Bonak.Category Require Import Category.
+From Bonak.Category.Bicategory Require Import Pseudofunctor LocallyDiscrete HGpdBicat.
+From Bonak.Presheaf Require Import νSemiShape.
+From Bonak.Reedy.StrictGpd Require Import Reedy.
+From Bonak.Reedy.Gpd Require Import Reedy.
+From Bonak.Reedy.PresheafEquiv.Gpd Require Import Correspondence.
+From Bonak.Reedy.PresheafEquiv.StrictGpd Require Import Correspondence.
+From Bonak.Indexed.StrictGpd Require Import Layer νStrictGpd.
+From Bonak.Indexed.Gpd Require Import Layer νGpd.
 From Bonak.Indexed.ReedyEquiv.StrictGpd Require ReedyCorrespondence.
 From Bonak.Indexed.ReedyEquiv.Gpd Require ReedyCorrespondence.
 Set Universe Polymorphism.

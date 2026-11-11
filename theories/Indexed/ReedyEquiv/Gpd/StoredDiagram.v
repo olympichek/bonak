@@ -7,7 +7,7 @@ From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import Funext EqDec Nat.
 From Bonak.Lib Require Import HSet HGpd SigT Notation LeSProp Funext Equiv RewLemmas
   CohShapes FinitePrefix.
-From Bonak.νGpd Require Import Layer νGpd.
+From Bonak.Indexed.Gpd Require Import Layer νGpd.
 From Bonak.Presentation.Gpd Require Import Presentation.
 From Bonak.Presentation.PresheafEquiv.Gpd Require Import Pseudofunctor
   Transformation.
