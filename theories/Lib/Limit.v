@@ -25,7 +25,7 @@
     Σ-eta for primitive records gives whenever its stages really are nested
     Σ-types — the derived operations reduce, and [this] and [next] of an
     [ana] compute to the datum-producing function; for an arbitrary
-    telescope, [thisAna] states this up to [headExtend].
+    chain, [thisAna] states this up to [headExtend].
 
     [limitEqIntro] is the extensionality principle: two limits over the
     same stage are equal as soon as their families of stages are, coherently
@@ -383,8 +383,8 @@ Qed.
     [S]: the step consumes the state at a level and returns the path
     between the data together with the state one level up. *)
 
-Section Chain.
-Context {T: Telescope} {s: T.(stage) 0} (L1 L2: Limit T 0 s)
+Section PrefixPaths.
+Context {T: Chain} {s: T.(stage) 0} (L1 L2: Limit T 0 s)
   (S: forall m, (limitPack m L1).1 = (limitPack m L2).1 -> Type)
   (s0: S 0 eq_refl)
   (step: forall m (e: (limitPack m L1).1 = (limitPack m L2).1), S m e ->
@@ -407,7 +407,7 @@ Definition limitEqOfChain: L1 = L2 :=
     (fun m => extendCongBond (limitChain m).1
       (step m (limitChain m).1 (limitChain m).2).1).
 
-End Chain.
+End PrefixPaths.
 
 (** Chains over positions
 
@@ -423,7 +423,7 @@ End Chain.
     the unfolding, and carries [S] one level up along [QS]. *)
 
 Section Positions.
-Context {T: Telescope} (Q: forall m, {t: T.(stage) m &T Limit T m t})
+Context {T: Chain} (Q: forall m, {t: T.(stage) m &T Limit T m t})
   (QS: forall m, Q m.+1 = (extend (Q m).1 (this (Q m).2); next (Q m).2))
   (L: Limit T 0 (Q 0).1)
   (S: forall m, (Q m).1 = (limitPack m L).1 -> Type)

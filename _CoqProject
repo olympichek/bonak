@@ -101,6 +101,8 @@ theories/Indexed/StrictGpd/Layer.v
 theories/Indexed/StrictGpd/νStrictGpd.v
 theories/Indexed/Strictification.v
 theories/Lib/BoolLemmas.v
+theories/Lib/ChainCompletion.v
+theories/Lib/ChainLimit.v
 theories/Lib/CohShapes.v
 theories/Lib/Contractible.v
 theories/Lib/Datatypes.v
@@ -123,8 +125,6 @@ theories/Lib/RewLemmas.v
 theories/Lib/SequentialLimit.v
 theories/Lib/SigT.v
 theories/Lib/Tactics.v
-theories/Lib/TelescopeCompletion.v
-theories/Lib/TelescopeLimit.v
 theories/Lib/Truncation.v
 theories/Lib/Univalence.v
 theories/Presentation/Dgn/MaskAction.v

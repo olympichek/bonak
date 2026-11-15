@@ -2842,7 +2842,7 @@ Definition dgnBond {n} (Z: DgnPrefix n.+1): DgnPrefix n := (Z.1.1; Z.2.1).
 Definition dgnHead {n} (Z: DgnPrefix n.+1): dgnIncrType (dgnBond Z) :=
   (Z.1.2; Z.2.2).
 
-Definition νDgnSetTel: Telescope := {|
+Definition νDgnSetChain: Chain := {|
   stage := DgnPrefix;
   datum l Y := dgnIncrType Y;
   extend l Y h := dgnExtend Y h;
@@ -2854,7 +2854,7 @@ Definition νDgnSetTel: Telescope := {|
   bondExtendHead _ _ := eq_refl;
 |}.
 
-Definition νDgnSetFrom n (Y: DgnPrefix n): Type := Limit νDgnSetTel n Y.
+Definition νDgnSetFrom n (Y: DgnPrefix n): Type := Limit νDgnSetChain n Y.
 
 (** The base stage is a Σ of two copies of [unit], so the construction is
     the tower over its unique inhabitant. *)
