@@ -4,6 +4,7 @@
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Logic Tactics HSet SigT Equiv Truncation.
 Set Universe Polymorphism.
+Import Logic.EqNotations.
 Unset Universe Minimization ToSet.
 
 Module CompletionTransport (Tr: PropositionalTruncation).
@@ -62,5 +63,20 @@ Module CompletionTransport (Tr: PropositionalTruncation).
       intros [x e]. exists (invEq eS x).
       now exact (f_equal (fun s => invEq eW (c s)) (secEq eS x)
         • f_equal (invEq eW) e).
+  Defined.
+
+  (** Transport existence of presentations along equivalences on both arguments. *)
+  Definition transportPresentation {A B A' B': Type} (e: Equiv A' A)
+    (u: Equiv B' B) (R: A -> B -> Type):
+    Equiv (forall z: B', merely {a: A' &T R (e a) (u z)})
+      (forall z: B, merely {a: A &T R a z}).
+  Proof.
+    simple refine (qinvEquiv _ _ _ _).
+    - intros h z. refine (TF.trMap _ (h (invEq u z))). intros [a H].
+      exists (e a). exact (rew [R (e a)] secEq u z in H).
+    - intros h z. refine (TF.trMap _ (h (u z))). intros [a H].
+      exists (invEq e a). exact (rew [fun b => R b (u z)] eq_sym (secEq e a) in H).
+    - intro. now apply (piHProp (fun _ => merelyProp _)).
+    - intro. now apply (piHProp (fun _ => merelyProp _)).
   Defined.
 End CompletionTransport.

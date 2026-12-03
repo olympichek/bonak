@@ -2,7 +2,16 @@
     along the equivalences between towers and matching sequences. The
     completed strict tower and the promoted weak tower are compared in
     the universe of completion diagrams. These fibers are merely inhabited
-    exactly when sets cover 1-types. *)
+    exactly when sets cover 1-types. A coherent levelwise weak equivalence
+    presents a weak diagram in its own carrier universe. Transporting
+    that diagram along the weak correspondence gives an indexed tower.
+
+    The fixed indexed Yoneda map requires room above the strict hom
+    universe. The chart cover theorem uses the paths of the given weak
+    levels as strict homs. Use [completeνStrictGpdsDiagram] to compare
+    Yoneda completion with covered charts in a common larger universe. If
+    a small presentation is supplied, [completePresented] returns a tower
+    at the fixed weak levels. *)
 Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Nat Tactics.
 From Bonak.Lib Require Import HSet SigT Equiv Truncation.
@@ -24,7 +33,7 @@ Unset Universe Minimization ToSet.
 
 Module IndexedStrictification (Tr: PropositionalTruncation)
   (Complete: CompletionDiagramsSig Tr).
-  Import Tr.
+  Import Tr Logic.EqNotations.
   Module Reedy := ReedyStrictification Tr Complete.
   Module Covers := Reedy.Covers.
   Module CT := CompletionTransport Tr.
@@ -59,6 +68,27 @@ Module IndexedStrictification (Tr: PropositionalTruncation)
       Complete.completeDiagram Reedy.Presheaf.promoteDiagram) _).
     now exact (Reedy.Presheaf.completeDiagramSurjectiveCoverEquiv arity).
   Defined.
+
+  Definition indexedPresentation (P: S) (Q: U) :=
+    Reedy.Presheaf.Presents (strictDiagram P) (weakDiagram Q).
+
+  (** An evaluation into a given small diagram supplies the completion
+      witness on the indexed tower recovered by the weak correspondence. *)
+  Definition completeIndexedPresentation (P: S)
+    (Q: Pseudofunctor (locallyDiscrete (Op (νSemiShape arity))) HGpdBicat)
+    (w: Reedy.Presheaf.Presents (strictDiagram P) Q):
+    {Y: U &T indexedPresentation P Y}.
+  Proof.
+    exists (invEq weakDiagram Q).
+    exact (rew [fun D => Reedy.Presheaf.Presents (strictDiagram P) D]
+      eq_sym (secEq weakDiagram Q) in w).
+  Defined.
+
+  Definition indexedPresentationCoverEquiv:
+    Equiv (forall Q: U, merely {P: S &T indexedPresentation P Q})
+      Covers.SetsCover1Types :=
+    compEquiv (CT.transportPresentation strictDiagram weakDiagram Reedy.Presheaf.Presents)
+      (Reedy.Presheaf.presentationsCoverEquiv arity).
   End IndexedComparison.
 
   Module Simplicial.
@@ -95,6 +125,17 @@ Module IndexedStrictification (Tr: PropositionalTruncation)
         completeνStrictGpdsDiagram P = promoteνGpdsDiagram Q})
         Covers.SetsCover1Types :=
       completeIndexedDiagramCoverEquiv SimplicialLayer.arity strictEquiv weakEquiv.
+
+    Definition Presents := indexedPresentation SimplicialLayer.arity strictEquiv weakEquiv.
+
+    Definition completePresented :=
+      completeIndexedPresentation SimplicialLayer.arity strictEquiv weakEquiv.
+
+    Definition presentationsCoverEquiv:
+      Equiv (forall Q: νGpdSimplicial.νGpds,
+        merely {P: νStrictGpdSimplicial.νStrictGpds &T Presents P Q})
+        Covers.SetsCover1Types :=
+      indexedPresentationCoverEquiv SimplicialLayer.arity strictEquiv weakEquiv.
   End Simplicial.
 
   Module Cubical.
@@ -131,5 +172,16 @@ Module IndexedStrictification (Tr: PropositionalTruncation)
         completeνStrictGpdsDiagram P = promoteνGpdsDiagram Q})
         Covers.SetsCover1Types :=
       completeIndexedDiagramCoverEquiv CubicalLayer.arity strictEquiv weakEquiv.
+
+    Definition Presents := indexedPresentation CubicalLayer.arity strictEquiv weakEquiv.
+
+    Definition completePresented :=
+      completeIndexedPresentation CubicalLayer.arity strictEquiv weakEquiv.
+
+    Definition presentationsCoverEquiv:
+      Equiv (forall Q: νGpdCubical.νGpds,
+        merely {P: νStrictGpdCubical.νStrictGpds &T Presents P Q})
+        Covers.SetsCover1Types :=
+      indexedPresentationCoverEquiv CubicalLayer.arity strictEquiv weakEquiv.
   End Cubical.
 End IndexedStrictification.

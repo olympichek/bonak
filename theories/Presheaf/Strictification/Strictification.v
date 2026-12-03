@@ -8,7 +8,7 @@ From Bonak.Category Require Import Category.
 From Bonak.Presheaf Require Import νSemiShape.
 From Bonak.Presheaf.Strictification Require Import ChartDiagram
   DiagramCompletion DiagramCompletionUnit DiagramEvaluation.
-From Bonak.Category.Groupoid Require Import Strict WeakEquivalence.
+From Bonak.Category.Groupoid Require Import Path Strict WeakEquivalence.
 From Bonak.Category.Bicategory Require Import HGpdBicat LocallyDiscrete Pseudofunctor
   LocallyDiscretePseudofunctor PathDiagram PathDiagramUniverse HGpdDiagramEq.
 Set Primitive Projections.
@@ -47,6 +47,40 @@ Module PresheafStrictification (Tr: PropositionalTruncation)
     chartDiagram (contractPseudofunctor Q)
       cover.1 (fun s => (cover.2.1 s).1) (fun s => (cover.2.1 s).2).
 
+  (** An evaluation presents a weak diagram if its components are fully
+      faithful and essentially surjective. Both diagrams retain their given
+      carrier universes. *)
+  Definition Presents {arity: HSet}
+    (F: Functor (Op (νSemiShape arity)) StrictGroupoidCat)
+    (Q: Pseudofunctor (locallyDiscrete (Op (νSemiShape arity))) HGpdBicat): Type :=
+    {E: DiagramEvaluation F (contractPseudofunctor Q) &T
+      forall n, Covers.W.IsWeakEquivalence (E.(evalFunctor) n)}.
+
+  Definition presentationOfCover {arity: HSet}
+    (Q: Pseudofunctor (locallyDiscrete (Op (νSemiShape arity))) HGpdBicat)
+    (cover: Covers.SetCover (totalDiagramCells Q)):
+    Presents (strictDiagramOfCover Q cover) Q :=
+    (chartDiagramEvaluation (contractPseudofunctor Q)
+      cover.1 (fun s => (cover.2.1 s).1) (fun s => (cover.2.1 s).2);
+     Coverage.chartEvaluationWeak (contractPseudofunctor Q)
+      cover.1 (fun s => (cover.2.1 s).1) (fun s => (cover.2.1 s).2) cover.2.2).
+
+  Definition presentationsCoverEquiv (arity: HSet):
+    Equiv (forall Q: Pseudofunctor (locallyDiscrete (Op (νSemiShape arity))) HGpdBicat,
+      merely {F: Functor (Op (νSemiShape arity)) StrictGroupoidCat &T Presents F Q})
+      Covers.SetsCover1Types.
+  Proof.
+    simple refine (qinvEquiv _ _ _ _).
+    - intros present X. refine (TF.trMap _
+        (present (constantPseudofunctor (Op (νSemiShape arity)) X))).
+      intros [F [E w]]. exact (Covers.weakEquivalenceCover (pathGpd X)
+        (E.(evalFunctor) 0) (w 0)).
+    - intros covers Q. refine (TF.trMap _ (covers (totalDiagramCells Q))).
+      intro c. exact (strictDiagramOfCover Q c; presentationOfCover Q c).
+    - intro. now apply (piHProp (fun _ => merelyProp _)).
+    - intro. now apply (piHProp (fun _ => merelyProp _)).
+  Defined.
+
   Definition strictDiagramOfCoverEq {arity: HSet}
     (Q: Pseudofunctor (locallyDiscrete (Op (νSemiShape arity))) HGpdBicat)
     (cover: Covers.SetCover (totalDiagramCells Q)):
@@ -56,11 +90,10 @@ Module PresheafStrictification (Tr: PropositionalTruncation)
     pose (Y := contractPseudofunctor (Complete.completeDiagram F)).
     pose (X := contractPseudofunctor Q).
     pose (E := Comparison.E.completionEvaluation F).
-    pose (D := chartDiagramEvaluation X
-      cover.1 (fun s => (cover.2.1 s).1) (fun s => (cover.2.1 s).2)).
+    pose (chart := presentationOfCover Q cover).
+    pose (D := chart.1).
     pose (wE := Comparison.E.completionEvaluationWeak F).
-    pose (wD := Coverage.chartEvaluationWeak X
-      cover.1 (fun s => (cover.2.1 s).1) (fun s => (cover.2.1 s).2) cover.2.2).
+    pose (wD := chart.2).
     refine (eq_sym (secEq (locallyDiscretePseudofunctorEquiv _)
       (Complete.completeDiagram F)) • _).
     apply (hgpdPseudofunctorEq

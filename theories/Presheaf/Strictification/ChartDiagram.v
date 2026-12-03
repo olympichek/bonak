@@ -4,7 +4,7 @@ Set Warnings "-notation-overridden".
 From Bonak.Lib Require Import Logic Tactics HSet SigT Equiv Truncation RewLemmas.
 From Bonak.Lib Require Import HGpd.
 From Bonak.Category Require Import Category FunctorAlgebra.
-From Bonak.Category.Groupoid Require Import Strict WeakEquivalence.
+From Bonak.Category.Groupoid Require Import Strict WeakEquivalence Image.
 From Bonak.Presheaf.Strictification Require Import DiagramEvaluation.
 From Bonak.Category.Groupoid Require Import Path.
 From Bonak.Category.Bicategory Require Import PathDiagram PathDiagramLemmas.
@@ -230,6 +230,8 @@ Module ChartCoverage (Tr: PropositionalTruncation).
   Module W := WeakEquivalences Tr.
   Import W W.TF.
 
+  Module Image := GroupoidImages Tr.
+
   Section Coverage.
   Context {C: Category} (X: PathDiagramFamily C).
   Context (S: HSet) (src: S -> C.(CObj)) (val: forall s, X.(pfObj) (src s)).
@@ -247,8 +249,10 @@ Module ChartCoverage (Tr: PropositionalTruncation).
 
   Definition chartEvaluationWeak (i: C.(CObj)):
     IsWeakEquivalence (chartEvaluation X S src val i) :=
-    @Build_IsWeakEquivalence (chartGroupoid X S src val i)
-      (pathGpd (X.(pfObj) i)) (chartEvaluation X S src val i)
-      (fun x y => idEquiv.(eqvIsEquiv)) (chartValueSurjective i).
+    weakCompose _ _
+      (Image.imageUnitWeak (chartGroupoid X S src val i) (X.(pfObj) i)
+        (chartEvaluation X S src val i) (fun a b => idEquiv.(eqvIsEquiv)))
+      (Image.coveredImageInclusionWeak _ _ (chartEvaluation X S src val i)
+        (chartValueSurjective i)).
   End Coverage.
 End ChartCoverage.
