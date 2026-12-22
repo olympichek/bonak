@@ -90,7 +90,7 @@ Lemma faceDownStep {p k} (dc2: DepsCohs2 p.+1 k) fuel (ε: arity)
   ((y.1; y.2.1); y.2.2).
 Proof.
   unfold faceDown.
-  replace fuel.+1 with (fuel + 1) by
+  replace fuel.+1 with (add fuel 1) by
     now rewrite <- plus_n_Sm, <- plus_n_O.
   rewrite (chain2DownCat dc2 1 fuel).
   unfold chain2Cat, dc2PackDeps.

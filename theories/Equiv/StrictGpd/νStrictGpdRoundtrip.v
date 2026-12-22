@@ -47,11 +47,18 @@ Defined.
     arbitrary chains from the same top stage. Both arise by iterating
     [dcStep] on the nil package; their lengths determine the comparison. *)
 
+Fixpoint dcStepIter {P K} {dcTop: DepsCohs P K} (j: nat)
+  (s: DCPack dcTop): DCPack dcTop :=
+  match j with
+  | 0 => s
+  | S j => dcStep (dcStepIter j s)
+  end.
+
 Lemma chain2DownIter {P K} (T2: DepsCohs2 P K) (j: nat):
   dc2PackDeps (chain2Down T2 j) =
-  Nat.iter j dcStep (P; (K; (T2.(_depsCohs); DepsCohsChainNil))).
+  dcStepIter j (P; (K; (T2.(_depsCohs); DepsCohsChainNil))).
 Proof.
-  induction j; cbn [chain2Down Nat.iter nat_rect].
+  induction j; cbn [chain2Down dcStepIter].
   - now reflexivity.
   - now rewrite dc2PackDepsStep, IHj.
 Defined.
@@ -59,7 +66,7 @@ Defined.
 Lemma chainPackNF {P K} {dcTop: DepsCohs P K} {p k} {dc: DepsCohs p k}
   (c: DepsCohsChain dcTop dc):
   ((p; (k; (dc; c))): DCPack dcTop) =
-  Nat.iter (cohsChainLen c) dcStep (P; (K; (dcTop; DepsCohsChainNil))).
+  dcStepIter (cohsChainLen c) (P; (K; (dcTop; DepsCohsChainNil))).
 Proof.
   induction c as [|p k dc c IH].
   - now reflexivity.
@@ -231,8 +238,8 @@ Definition fgThis {m} {XpA XpB: (νStrictGpdAt m.+1).(prefix)} (e: XpA = XpB)
   (T: PshTower (g X) m XpA) (SB: νStrictGpdFrom m.+1 XpB) (HD: Desc SB)
   (FRT: FrtInv e T SB HD):
   νFillerEqvType e (mkPshFiller (g X) (towerPshDeps (g X) T)) (this SB) :=
-  fillerIsoOfPrefix e (descTotal HD)
-    (mkPshFrame (g X) (towerPshDeps (g X) T)) FRT.
+  @fillerIsoOfPrefix _ XpA XpB e (this SB) ((g X).(G0) m.+1)
+    (descTotal HD) (mkPshFrame (g X) (towerPshDeps (g X) T)) FRT.
 
 (** The prefix path one level up: the given prefix path extended by the
     filler path of [fgThis]. *)
@@ -244,6 +251,18 @@ Definition fgPathStep {m} {XpA XpB: (νStrictGpdAt m.+1).(prefix)}
   ((XpA; mkPshFiller (g X) (towerPshDeps (g X) T)):
     (νStrictGpdAt m.+2).(prefix)) = (XpB; this SB) :=
   extendCong (T := νStrictGpdTel) e (νFillerEq e (fgThis e T SB HD FRT)).
+
+Lemma fgWhole {m} {XpA XpB: (νStrictGpdAt m.+1).(prefix)}
+  (e: XpA = XpB)
+  (T: PshTower (g X) m XpA) (SB: νStrictGpdFrom m.+1 XpB) (HD: Desc SB)
+  (FRT: FrtInv e T SB HD):
+  graphUnit (mkPshFrame (g X) (towerPshDeps (g X) T)) ⨟ᶠ
+    transportGroupoidFunctor (f_equal νTotalGpd (fgPathStep e T SB HD FRT)) =
+  transportGroupoidFunctor (descTotal HD).
+Proof.
+  now exact_no_check (@fillerIsoOfPrefixWhole m.+1 XpA XpB e (this SB) ((g X).(G0) m.+1)
+    (descTotal HD) (mkPshFrame (g X) (towerPshDeps (g X) T)) FRT).
+Qed.
 
 Lemma fgFrameStep {m} {XpA XpB: (νStrictGpdAt m.+1).(prefix)}
   (e0: XpA = XpB)
@@ -276,8 +295,7 @@ Proof.
   rewrite functorAssocEq, (νFaceRewPrefix e cB ε).
   fold cA.
   rewrite <- functorAssocEq, hface, functorAssocEq.
-  rewrite (fillerIsoOfPrefixWhole e0 (descTotal HD)
-    (mkPshFrame (g X) (towerPshDeps (g X) T)) FRT).
+  rewrite (fgWhole e0 T SB HD FRT).
   rewrite functorAssocEq, <- (fgFaceB SB cB Hp ε), descTotalS.
   now apply (descFace HD 0 p Hp Hp ε).
 Defined.
@@ -302,6 +320,14 @@ Definition fgThis0:
 Definition fgPathStep0:
   ((tt; pshFiller0 (g X)): (νStrictGpdAt 1).(prefix)) = (tt; this X) :=
   extendCong (T := νStrictGpdTel) fgPrefix0 (νFillerEq fgPrefix0 fgThis0).
+
+Lemma fgWhole0:
+  graphUnit pshF0A ⨟ᶠ transportGroupoidFunctor (f_equal νTotalGpd fgPathStep0) =
+  transportGroupoidFunctor (descTotal DescZ).
+Proof.
+  now exact_no_check (@fillerIsoOfPrefixWhole 0 tt tt fgPrefix0 (this X) (gF0 X 0)
+    (descTotal DescZ) pshF0A frt0).
+Qed.
 
 Lemma fgFrameStep0:
   FrtInv fgPathStep0 (tower1 (g X)) (next X) (DescS DescZ).
@@ -330,7 +356,7 @@ Proof.
     rewrite functorIdL, functorIdR.
     now exact h. }
   rewrite hf, functorAssocEq.
-  rewrite (fillerIsoOfPrefixWhole fgPrefix0 (descTotal DescZ) pshF0A frt0).
+  rewrite fgWhole0.
   rewrite descTotalS.
   rewrite (descFace DescZ 0 0 leR_O leR_O ε).
   apply (functorEqPath (total (this X)).(groupoidStrictness)).
