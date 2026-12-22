@@ -1,4 +1,4 @@
-theories/Indexed/Gpd/νGpd.v
-theories/Indexed/ReedyEquiv/Gpd
-theories/Indexed/Strictification.v
-theories/Reedy/Gpd/Pullback.v
+theories/νGpd/νGpd.v
+theories/Equiv/Gpd
+theories/Strictification/Completion.v
+theories/Strictification/Strictification.v
