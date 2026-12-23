@@ -1,6 +1,7 @@
 From Bonak.Lib Require Export Datatypes.
 
 Set Implicit Arguments.
+Set Universe Polymorphism.
 
 Polymorphic Definition not (A: Type): Type := A -> Empty_set.
 

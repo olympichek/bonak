@@ -53,6 +53,8 @@ Definition qinvEquiv {A B} (f: A -> B) (g: B -> A)
   eqvIsEquiv := {| linv := g; linvEq := Hgf; rinv := g; rinvEq := Hfg |};
 |}.
 
+Arguments qinvEquiv {A B} & f g Hgf Hfg.
+
 (** The canonical inverse: the left inverse, which is also a right inverse
     up to [secEq]. *)
 
@@ -182,3 +184,64 @@ Definition rewEquiv {A: Type} (P: A -> Type) {x y: A} (e: x = y):
 Definition eqvInj {A B: Type} (e: Equiv A B) {x y: A} (q: e x = e y):
   x = y :=
   eq_sym (retEq e x) • (f_equal (invEq e) q • retEq e y).
+
+(** Injectivity on paths as an equivalence
+
+    [f_equal] of an equivalence is an equivalence, inverted by [eqvInj]. The
+    round trip at the source is naturality of the retraction; the one at the
+    target consumes the half adjoint coherence, so it is stated at [IsHAE]
+    and specialised through [toIsHAE]. *)
+
+Lemma haeInjSec {A B: Type} {f: A -> B} (H: IsHAE f) {x y: A} (q: f x = f y):
+  f_equal f (eq_sym (H.(haeRet) x) • (f_equal H.(haeInv) q • H.(haeRet) y))
+  = q.
+Proof.
+  rewrite 2 eq_trans_map_distr, <- eq_sym_map_distr.
+  rewrite 2 H.(haeAdj), f_equal_compose.
+  rewrite <- (eq_trans_nat_id H.(haeSec) q).
+  now apply eq_trans_sym_cancel_l.
+Defined.
+
+Lemma fEqualRet {A B: Type} (e: Equiv A B) {x y: A} (p: x = y):
+  eqvInj e (f_equal e.(eqvFun) p) = p.
+Proof.
+  unfold eqvInj.
+  rewrite f_equal_compose.
+  rewrite <- (eq_trans_nat_id (retEq e) p).
+  now apply eq_trans_sym_cancel_l.
+Defined.
+
+Lemma fEqualSec {A B: Type} (e: Equiv A B) {x y: A} (q: e x = e y):
+  f_equal e.(eqvFun) (eqvInj e q) = q.
+Proof.
+  now exact (haeInjSec (toIsHAE e) q).
+Defined.
+
+Definition eqvInjEquiv {A B: Type} (e: Equiv A B) {x y: A}:
+  Equiv (e x = e y) (x = y) :=
+  qinvEquiv (fun q: e x = e y => eqvInj e q) (fun p => f_equal e.(eqvFun) p)
+    (fEqualSec e) (fEqualRet e).
+
+(** A dependent family of pairs is a pair of dependent families. *)
+
+Definition sigTPiEquiv {I: Type} {X: I -> Type}
+  {P: forall i, X i -> Type}:
+  Equiv {x: forall i, X i &T forall i, P i (x i)}
+    (forall i, {x: X i &T P i x}) :=
+  qinvEquiv (fun z i => (z.1 i; z.2 i))
+    (fun z => (fun i => (z i).1; fun i => (z i).2))
+    (fun _ => eq_refl) (fun _ => eq_refl).
+
+(** A path between dependent pairs consists of a path in the base and
+    a path in the fibre after transport. *)
+
+Definition sigTPathEquiv {X: Type} {P: X -> Type}
+  (u v: {x: X &T P x}):
+  Equiv (u = v) {p: u.1 = v.1 &T rew [P] p in u.2 = v.2}.
+Proof.
+  refine (qinvEquiv (fun p => (projT1_eq p; projT2_eq p))
+    (fun p => eq_sigT_uncurried u v p) _ _).
+  - intro p. now destruct p, u.
+  - destruct u as [x a], v as [y b]; intros [p q]; cbn in p, q.
+    now destruct q, p.
+Defined.

@@ -27,6 +27,7 @@ theories/νGpd/νGpd.v
 theories/νSet/Lemmas.v
 theories/νSet/Layer.v
 theories/νSet/νSet.v
+theories/Lib/Contractible.v
 theories/Lib/Datatypes.v
 theories/Lib/EqDec.v
 theories/Lib/Equiv.v
@@ -36,6 +37,8 @@ theories/Lib/HSet.v
 theories/Lib/Limit.v
 theories/Lib/Logic.v
 theories/Lib/Nat.v
+theories/Lib/Rows.v
+theories/Lib/SequentialLimit.v
 theories/Lib/SigT.v
 theories/Lib/Tactics.v
 theories/Lib/Univalence.v

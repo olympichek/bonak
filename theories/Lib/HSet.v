@@ -256,3 +256,58 @@ Proof.
   now exact (eq_sym (hsetEqRew e _)
     • (rew_sym_cancel_r (P := Dom) (hsetEq e) x • eq_sym (secEq e x))).
 Qed.
+
+Polymorphic Definition hsetEquivInd (A: HSet)
+  (P: forall B: HSet, Equiv A B -> Type) (h: P A idEquiv)
+  (B: HSet) (e: Equiv A B): P B e.
+Proof.
+  destruct A as [A u], B as [B v]. cbn in e.
+  revert v.
+  refine (equivInd (fun B e => forall v, P {| Dom := B; UIP := v |} e) _ e).
+  intro v.
+  assert (q: u = v).
+  { repeat (apply functional_extensionality_dep; intro).
+    now apply (eq_hprop_UIP (u _ _)). }
+  destruct q. now exact h.
+Defined.
+
+(** H-set families correspond to maps of their total spaces. *)
+
+Polymorphic Definition hsetTotalMap (B: HSet) (E: B -> HSet): {T: HSet &T T -> B} :=
+  (hsigT E; fun x => x.1).
+
+Polymorphic Definition hsetFiberFamily (B: HSet) (m: {T: HSet &T T -> B}): B -> HSet :=
+  fun b => hsigT (A := m.1) (fun t => hEq b (m.2 t)).
+
+(** An equivalence over the base identifies the corresponding maps. *)
+Polymorphic Lemma hsetMapEq {B T U: HSet} (e: Equiv T U) (f: T -> B) (g: U -> B)
+  (h: forall t, g (e t) = f t):
+  ((T; f): {V: HSet &T V -> B}) = (U; g).
+Proof.
+  revert g h.
+  refine (hsetEquivInd T
+    (fun U e => forall g: U -> B, (forall t, g (e t) = f t) ->
+      ((T; f): {V: HSet &T V -> B}) = (U; g)) _ U e).
+  intros g h. apply f_equal.
+  apply functional_extensionality. intro t. now symmetry; apply h.
+Defined.
+
+Polymorphic Lemma hsetFiberTotal (B: HSet) (E: B -> HSet):
+  hsetFiberFamily B (hsetTotalMap B E) = E.
+Proof.
+  apply functional_extensionality. intro b.
+  now exact (@hsetEq (hsetFiberFamily B (hsetTotalMap B E) b) (E b)
+    (baseContract E b)).
+Defined.
+
+Polymorphic Lemma hsetTotalFiber (B: HSet) (m: {T: HSet &T T -> B}):
+  hsetTotalMap B (hsetFiberFamily B m) = m.
+Proof.
+  destruct m as [T f].
+  apply (@hsetMapEq B (hsigT (hsetFiberFamily B (T; f))) T (fillerEquiv f)).
+  intros [b [t p]]. now symmetry; exact p.
+Defined.
+
+Polymorphic Definition hsetFamilyMapEquiv (B: HSet):
+  Equiv (B -> HSet) {T: HSet &T T -> B} :=
+  qinvEquiv (hsetTotalMap B) (hsetFiberFamily B) (hsetFiberTotal B) (hsetTotalFiber B).
