@@ -46,7 +46,7 @@ Lemma sigT_path_paste_dep {A: Type} {P: A -> Type}
 Proof.
   subst a b. unfold sigT_path_paste.
   cbn [whisker_l whisker_r f_equal].
-  now rewrite eq_trans_refl_l.
+  now rewrite !eq_trans_refl_l.
 Defined.
 
 (** Pasting squares written [p • c = a • q], with horizontal edges [a, c]
