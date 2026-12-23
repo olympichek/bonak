@@ -1,55 +1,62 @@
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation.
+From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation Replacement.
 From Bonak.Category Require Import Category HSetCat FunctorUnivalence Full
-  Yoneda WeakEquivalence.
+  Factorization Yoneda WeakEquivalence.
 Set Primitive Projections.
 Set Universe Polymorphism.
 
 Set Universe Minimization ToSet.
 Unset Keyed Unification.
 
-Definition Representable (C: Category) (P: Functor (Op C) HSetCat): Type :=
-  {a: C.(CObj) &T
-    Iso (functorCategory (Op C) HSetCat) (representable C a) P}.
+(** Isomorphisms of presheaves represent their paths. They live in the
+    universe of the objects and arrows of the category. *)
+Definition presheafPaths (C: Category):
+  SmallPaths (fun P Q: Functor (Op C) HSetCat =>
+    Iso (functorCategory (Op C) HSetCat) P Q) :=
+  fun P Q => symEquiv
+    (idToIsoEquiv (functorCategoryUnivalence hsetCategoryUnivalence) P Q).
 
-(** Rezk completion as the essential image of the Yoneda embedding.
-    Propositional truncation makes representability a proposition, so the full
-    subcategory inherits univalence from the presheaf category. *)
+(** Rezk completion as the image of the Yoneda embedding. The objects are
+    the small image of the map sending an object to its representable
+    presheaf, so they stay in the universe of the category. The embedding
+    into presheaves makes the full category univalent. *)
 Module CategoryCompletion (T: PropositionalTruncation).
   Import T.
   Module W := CategoryWeakEquivalences T.
   Import W W.TF.
   Set Universe Polymorphism.
 
-  Definition MerelyRepresentable (C: Category) (P: Functor (Op C) HSetCat): Type :=
-    merely (Representable C P).
+  Definition completionObj (C: Category): Type :=
+    image (representable C) (presheafPaths C).
+
+  Definition completionPresheaf (C: Category):
+    completionObj C -> Functor (Op C) HSetCat :=
+    imageInc (representable C) (presheafPaths C).
 
   Definition completionCategory (C: Category): Category :=
-    subtypeCategory (functorCategory (Op C) HSetCat) (MerelyRepresentable C).
+    fullCategory (functorCategory (Op C) HSetCat) (completionPresheaf C).
 
   Definition completionUnivalence (C: Category):
     IsUnivCategory (completionCategory C) :=
-    subtypeCategoryUnivalence _ (functorCategoryUnivalence hsetCategoryUnivalence)
-      (MerelyRepresentable C) (fun P => merelyProp _).
+    embeddingCategoryUnivalence _
+      (functorCategoryUnivalence hsetCategoryUnivalence) _
+      (imageEmbedding (representable C) (presheafPaths C)).
 
-  Definition completionUnit (C: Category): Functor C (completionCategory C).
-  Proof.
-    refine {| fobj a := (representable C a; tr (a; @idToIso _ _ _ eq_refl));
-      fhom a b f := yonedaArrow f; fid := _; fcomp := _ |}.
-    - now exact (yoneda C).(fid).
-    - now exact (@fcomp _ _ (yoneda C)).
-  Defined.
+  Definition completionUnit (C: Category): Functor C (completionCategory C) :=
+    factorFunctor (yoneda C) (completionPresheaf C)
+      (imageUnit (representable C) (presheafPaths C))
+      (imageFactor (representable C) (presheafPaths C)).
 
   Definition completionUnitFullyFaithful (C: Category):
-    FullyFaithful (completionUnit C) := yonedaFullyFaithful C.
+    FullyFaithful (completionUnit C) :=
+    factorFullyFaithful (yoneda C) _ _ _ (yonedaFullyFaithful C).
 
   Definition completionUnitEssentiallySurjective (C: Category):
     EssentiallySurjective (completionUnit C).
   Proof.
-    intros [P p]. refine (trMap _ p).
-    intros [a i]. refine (a; _).
-    now exact (@liftFullIso _ _ (fun z: (completionCategory C).(CObj) => z.1)
-      ((completionUnit C).(fobj) a) (P; p) i).
+    refine (imageInd (representable C) (presheafPaths C) _
+      (fun y => merelyProp _) _).
+    intro a. now exact (tr (a; idToIso eq_refl)).
   Defined.
 
   Definition completionUnitWeak (C: Category): IsWeakEquivalence (completionUnit C) :=

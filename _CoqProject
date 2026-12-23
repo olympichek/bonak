@@ -21,6 +21,7 @@ theories/Category/Bicategory/Pseudonatural.v
 theories/Category/Category.v
 theories/Category/CategoryEq.v
 theories/Category/Completion.v
+theories/Category/Factorization.v
 theories/Category/Full.v
 theories/Category/FullyFaithful.v
 theories/Category/FunctorAlgebra.v

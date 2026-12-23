@@ -1,5 +1,6 @@
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation HGpd.
+From Bonak.Lib Require Import Logic Tactics SigT HSet Equiv Truncation HGpd
+  Replacement.
 From Bonak.Category Require Import Category Groupoid HSetCat FunctorUnivalence
   Yoneda Completion.
 From Bonak.Category.Groupoid Require Import WeakEquivalence.
@@ -11,7 +12,7 @@ Set Universe Minimization ToSet.
 Unset Keyed Unification.
 
 (** The Rezk completion of a groupoid is again a groupoid: invertibility
-    descends from represented arrows through mere representability. *)
+    descends from represented arrows by induction on the image. *)
 Module GroupoidCompletion (T: PropositionalTruncation).
   Import T.
   Module W := WeakEquivalences T.
@@ -40,12 +41,29 @@ Module GroupoidCompletion (T: PropositionalTruncation).
 
   Definition completionInvertibility (G: Groupoid): IsGroupoid (completionCategory G).
   Proof.
-    intros [P p] [Q q] α.
-    assert (i: @IsInvertible (functorCategory (Op G) HSetCat) P Q α).
-    { refine (trRec (@isInvertibleProp _ _ _ _) _ p).
-      intros [a u]. refine (trRec (@isInvertibleProp _ _ _ _) _ q).
-      intros [b v]. now exact (representedArrowInvertible G P Q a b u v α). }
-    now exact (@Build_IsInvertible (completionCategory G) (P; p) (Q; q) α
+    intros x y α.
+    assert (i: @IsInvertible (functorCategory (Op G) HSetCat)
+      (Base.completionPresheaf G x) (Base.completionPresheaf G y) α).
+    { revert y α.
+      refine (imageInd (representable G) (presheafPaths G)
+        (fun x => forall y α, @IsInvertible (functorCategory (Op G) HSetCat)
+          (Base.completionPresheaf G x) (Base.completionPresheaf G y) α) _ _ x).
+      - intro. apply piHProp; intro. apply piHProp; intro.
+        now exact (@isInvertibleProp _ _ _ _).
+      - intros a y.
+        refine (imageInd (representable G) (presheafPaths G)
+          (fun y => forall α, @IsInvertible (functorCategory (Op G) HSetCat)
+            (Base.completionPresheaf G (imageUnit _ _ a))
+            (Base.completionPresheaf G y) α) _ _ y).
+        + intro. apply piHProp; intro. now exact (@isInvertibleProp _ _ _ _).
+        + intros b α.
+          now exact (representedArrowInvertible G _ _ a b
+            (idToIso (C := functorCategory (Op G) HSetCat)
+              (eq_sym (imageFactor (representable G) (presheafPaths G) a)))
+            (idToIso (C := functorCategory (Op G) HSetCat)
+              (eq_sym (imageFactor (representable G) (presheafPaths G) b)))
+            α). }
+    now exact (@Build_IsInvertible (completionCategory G) x y α
       (inverse i) (inverseR i) (inverseL i)).
   Defined.
 
@@ -60,9 +78,10 @@ Module GroupoidCompletion (T: PropositionalTruncation).
   Definition completionUnitWeak (G: Groupoid): IsWeakEquivalence (completionUnit G).
   Proof.
     refine (@Build_IsWeakEquivalence G (completion G) (completionUnit G)
-      (yonedaFullyFaithful G) _).
-    intros [P p]. refine (trMap _ p).
-    intros [a i]. now exact (a; i.(isoHom)).
+      (Base.completionUnitFullyFaithful G) _).
+    refine (imageInd (representable G) (presheafPaths G) _
+      (fun y => merelyProp _) _).
+    intro a. now exact (tr (a; (completion G).(cid) _)).
   Defined.
 End GroupoidCompletion.
 
