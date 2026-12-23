@@ -1,125 +1,34 @@
-(** Cells, faces, and degeneracy maps read from the combined tower. *)
+(** Faces of a prescribed degenerate frame. The distance in [faceDown]
+    and the Above index both count from the top of the frame. *)
 
 Set Warnings "-notation-overridden".
-From Bonak.Lib Require Import Nat Tactics SigT HSet Limit.
+From Bonak.Lib Require Import Nat Tactics SigT HSet Funext Equiv.
+From Bonak.νSet Require Import Layer νSet νDgnSet.
+From Bonak.Equiv Require Direct.
+From Bonak.Equiv.Dgn Require Import Window.
 Import Logic.EqNotations.
-
-From Bonak.Presheaf Require Import Presentation.
-From Bonak.νSet Require Import Layer.
-From Bonak Require Import νDgnSet.
-From Bonak.Equiv Require Import PresheafOfνSet PresheafRoundtrip.
-From Bonak.Equiv.Dgn Require Import PresheafEquiv.
 
 Set Primitive Projections.
 Set Printing Projections.
 Set Keyed Unification.
 
-Module PresheafOfνDgnSet (A: LayerSig).
-Import A.
+Module Type νDgnSetSig (A : LayerSig).
+Include νDgnSet.νDgnSet A.
+End νDgnSetSig.
 
-Module Export DgnSet := νDgnSet.νDgnSet A.
-Module Export SetRoundtrip := Bonak.Equiv.PresheafRoundtrip.PresheafRoundtripOn A DgnSet.νSet.
-Module PshOfSet := SetRoundtrip.νSetRoundtrip.PresheafOfνSet.
-Module Export PshEquiv := Bonak.Equiv.Dgn.PresheafEquiv.PresheafEquivOn A
-  PshOfSet.νSetOfPresheaf.PshEq.
-
-Definition DgnPosition n: Type := {Y: DgnPrefix n &T νDgnSetsFrom n Y}.
-
-Definition dgnPositionNext n (s: DgnPosition n): DgnPosition n.+1 :=
-  (dgnExtend s.1 (this s.2); next s.2).
-
-Definition dgnPositionTotal n (s: DgnPosition n): HSet :=
-  {D: νFrame s.1.1 & (this s.2).1 D}.
-
-Definition dgnPositionCohs2 n (s: DgnPosition n): DepsCohs2 n 0 :=
-  dgnDepsCohs2 (νDataAt s.1.1) (this s.2).1 (this (next s.2)).1.
-
-Definition dgnPositionDeps n (s: DgnPosition n): DepsReflCohsSup n 0 :=
-  dgnDepsReflCohsSupFromData (νDataAt s.1.1)
-    (this s.2).1 (this (next s.2)).1
-    ((νDgnSetAt n).(dgnStepData) s.1.1 s.1.2 (this s.2).1 (this s.2).2).
-
-Definition dgnPositionMap n (s: DgnPosition n) i (Hi: i <= n)
-  (x: dgnPositionTotal n s): dgnPositionTotal n.+1 (dgnPositionNext n s) :=
-  (mkReflFrameAbove (dgnPositionDeps n s) (n - i) (sub_leR n i) x.1 x.2;
-   (this (next s.2)).2.1 (n - i) (sub_leR n i) x.1 x.2).
-
-Definition νDgnPack (m: nat) (X: νDgnSets): DgnPosition m := limitPack m X.
-
-(** Unfolding the tower gives prefixes whose bonding equations reduce to
-    reflexivity. The underlying νSet tower therefore has the same fillers
-    by conversion, including after taking [next]. *)
-
-Definition underlyingFrom (X: νDgnSets) (m: nat):
-  νSetFrom m (νDgnPack m X).1.1 :=
-  ofChain (T := νSetChain) (fun l => (νDgnPack l X).1.1)
-    (fun _ => eq_refl) m.
-
-Definition dgnF0 (X: νDgnSets) (n: nat): HSet :=
-  νTotal (underlyingFrom X n).
-
-Definition dgnFace (X: νDgnSets) n i (Hi: i <= n) (ε: arity):
-  dgnF0 X n.+1 -> dgnF0 X n :=
-  νFaceFuel (underlyingFrom X n) (n - i) ε.
-
-Definition underlyingPresheaf (X: νDgnSets): Presentation.νSetPresentation A.arity := {|
-  F0 := dgnF0 X;
-  Face := dgnFace X;
-  FaceCoh := fun n q Hq r Hr ε ω d =>
-    νFaceFuelCoh (underlyingFrom X n) q Hq r Hr ε ω d;
-|}.
-
-Definition dgnDataAt (X: νDgnSets) n:
-  DgnData (νDataAt (νDgnPack n X).1.1) (this (νDgnPack n X).2).1 :=
-  (νDgnSetAt n).(dgnStepData) (νDgnPack n X).1.1
-    (νDgnPack n X).1.2 (this (νDgnPack n X).2).1
-    (this (νDgnPack n X).2).2.
-
-Definition faceDown {p k} (dc2: DepsCohs2 p k) (fuel: nat) (ε: arity)
-  (d: mkFrame (mkDepsRestr (depsCohs := dc2.(_depsCohs)))) :=
-  νFace (dc2PackDeps (chain2Down dc2 fuel)).2.2.2 ε d.
-
-Definition dgnPositionFace n (s: DgnPosition n) i (Hi: i <= n) (ε: arity)
-  (x: dgnPositionTotal n.+1 (dgnPositionNext n s)): dgnPositionTotal n s :=
-  faceDown (dgnPositionCohs2 n s) (n - i) ε x.1.
+Module Boundary (A : LayerSig) (S : νDgnSetSig A).
+Module Export DgnSet := S.
+Module Export Sets := Direct.Direct A DgnSet.νSet.
+Import A DgnSet.νSet Sets.C.
 
 Lemma faceDownStep {p k} (dc2: DepsCohs2 p.+1 k) fuel (ε: arity)
-  (d: mkFrame (mkDepsRestr (depsCohs := dc2.(_depsCohs)))):
+  (d: mkFrame (Sets.C.M.next dc2.(_depsCohs))):
   faceDown dc2 fuel.+1 ε d =
   let y := faceDown (proj1DepsCohs2 dc2) fuel ε d.1 in
   ((y.1; y.2.1); y.2.2).
 Proof.
-  unfold faceDown.
-  replace fuel.+1 with (fuel + 1) by
-    now rewrite <- plus_n_Sm, <- plus_n_O.
-  rewrite (chain2DownCat dc2 1 fuel).
-  unfold chain2Cat, dc2PackDeps.
-  cbn [projT1 projT2].
-  rewrite cohs2ChainDepsCohsCompose, νFaceCompose.
-  reflexivity.
+  now reflexivity.
 Qed.
-
-Lemma faceDownEq {p k} (dc2: DepsCohs2 p k)
-  (d d': mkFrame (mkDepsRestr (depsCohs := dc2.(_depsCohs))))
-  (H: forall i, i <= p -> forall ε,
-    faceDown dc2 i ε d = faceDown dc2 i ε d'): d = d'.
-Proof.
-  revert k dc2 d d' H; induction p; intros k dc2 d d' H.
-  all: apply (frameEqStep DepsCohsChainNil d d' (H 0 leR_O)).
-  - exact (hunit_ext _ _).
-  - apply (IHp _ (proj1DepsCohs2 dc2)). intros i Hi ε.
-    pose proof (H i.+1 (⇑ Hi) ε) as e.
-    rewrite 2 faceDownStep in e.
-    exact (getPaintingEq (ExtChainCons ExtChainNil) _ _ _ _ e).
-Qed.
-
-Definition dgnDepsAt (X: νDgnSets) n: DepsReflCohsSup n 0 :=
-  dgnDepsReflCohsSupFromData _ _ (this (νDgnPack n.+1 X).2).1 (dgnDataAt X n).
-
-Definition dgnDeps2At (X: νDgnSets) n: DepsReflCohs2 n 0 :=
-  dgnDepsReflCohs2FromData _ _ _ (this (νDgnPack n.+2 X).2).1
-    (dgnDataAt X n) (this (νDgnPack n.+1 X).2).2.1
-    (this (νDgnPack n.+1 X).2).2.2.
 
 Lemma faceDownAboveId {p k} (deps: DepsReflCohsSup p k)
   i (Hi: i <= p) (ε: arity)
@@ -129,15 +38,14 @@ Lemma faceDownAboveId {p k} (deps: DepsReflCohsSup p k)
   (d; c).
 Proof.
   revert p k deps Hi d c; induction i; intros p k deps Hi d c.
-  - unfold faceDown, mkReflFrameAbove, mkReflFramesAbove,
+  - unfold faceDown, rawFace, mkReflFrameAbove, mkReflFramesAbove,
       mkReflFramesAboveOf0AndS, mkReflFrameAboveOf0AndS.
     cbn [projT2].
     unfold mkReflFrameAbove0, mkReflLayerAbove0.
-    cbn [chain2Down dc2PackDeps νFace cohsChainExt cohsChainNext
-      getFrame getPainting projT1 projT2].
+    unfold lastFace. cbn [projT1 projT2].
     rewrite nth_lam.
     symmetry.
-    exact (eq_existT_curried
+    now exact (eq_existT_curried
       (mkIdRestrReflFrameBelow deps.(_depsReflCohsInf) 0 leR_O ε d) eq_refl).
   - destruct p; [now destruct (leR_O_contra Hi) |].
     rewrite faceDownStep.
@@ -149,6 +57,8 @@ Proof.
             mkPainting (RestrExtOfReflCohsSup deps) d'})) = (d; c)).
     now rewrite IHi.
 Qed.
+
+Local Arguments mkDepsRestr {p k depsCohs}.
 
 Definition aboveTotal {p k} (deps: DepsReflCohsSup p k)
   (extra: DepsReflCohsSupExtension p k deps) i (Hi: i <= p)
@@ -167,7 +77,7 @@ Lemma aboveTotalStep {p k} (deps: DepsReflCohsSup p.+1 k)
     i Hi d.1 (d.2; c) in
   ((y.1; y.2.1); y.2.2).
 Proof.
-  reflexivity.
+  now reflexivity.
 Qed.
 
 Lemma faceDownAboveSup {p k} (deps: DepsReflCohs2 p k)
@@ -180,9 +90,8 @@ Lemma faceDownAboveSup {p k} (deps: DepsReflCohs2 p k)
   aboveTotal deps.(_depsReflCohsSup) deps.(_extraDepsReflCohsSup) i Hi y.1 y.2.
 Proof.
   revert p k deps i Hq Hi d c; induction q; intros p k deps i Hq Hi d c.
-  - unfold faceDown, aboveTotal.
-    cbn [chain2Down dc2PackDeps νFace cohsChainExt cohsChainNext
-      getFrame getPainting projT1 projT2].
+  - unfold faceDown, rawFace, aboveTotal.
+    unfold lastFace. cbn [projT1 projT2].
     unfold mkReflFrameAbove, mkReflFramesAbove, mkReflFramesAboveOf0AndS,
       mkReflFrameAboveOf0AndS.
     cbn [projT2].
@@ -191,7 +100,7 @@ Proof.
       ReflFramesAboveSDef mkReflLayerAbove projT1 projT2].
     rewrite nth_lam.
     symmetry.
-    exact (eq_existT_curried
+    now exact (eq_existT_curried
       ((mkCohReflRestrFramesAboveSup deps).2 i 0 Hi leR_O ε d.1 (d.2; c))
       eq_refl).
   - destruct i; [now destruct (leR_O_contra Hq) |].
@@ -200,7 +109,7 @@ Proof.
     cbv zeta.
     rewrite (aboveTotalStep deps.(_depsReflCohsSup)
       deps.(_extraDepsReflCohsSup) i (⇓ Hi)).
-    exact (f_equal
+    now exact (f_equal
       (fun y:
         {d': mkFrame (RestrOfReflCohsSup (mkDepsReflCohsSup deps.(1)%depsreflcohs2)) &T
           mkPainting (RestrExtOfReflCohsSup (mkDepsReflCohsSup deps.(1)%depsreflcohs2)) d'} =>
@@ -228,7 +137,7 @@ Lemma belowPairStep {p k} (deps: DepsReflCohsSup p.+1 k)
     i.+1 (⇑ Hi) d.1 (d.2; c) in
   ((y.1; y.2.1); y.2.2).
 Proof.
-  reflexivity.
+  now reflexivity.
 Qed.
 
 Lemma faceDownBelowInf {p k} (deps: DepsReflCohs2 p k)
@@ -240,22 +149,21 @@ Lemma faceDownBelowInf {p k} (deps: DepsReflCohs2 p k)
   belowPair deps.(_depsReflCohsSup) deps.(_extraDepsReflCohsSup) i Hi y.1 y.2.
 Proof.
   revert p k deps Hq i Hi d; induction q; intros p k deps Hq i Hi d.
-  - unfold faceDown, belowPair.
-    cbn [chain2Down dc2PackDeps νFace cohsChainExt cohsChainNext
-      getFrame getPainting projT1 projT2].
+  - unfold faceDown, rawFace, belowPair.
+    unfold lastFace. cbn [projT1 projT2].
     unfold mkReflFrameBelow, mkReflFramesBelow.
     cbn [mkCohReflRestrFrameBelowInfTypesAndReflFramesBelow
       ReflFramesBelowDef mkReflLayerBelow projT1 projT2].
     rewrite nth_lmap.
     symmetry.
-    exact (eq_existT_curried
+    now exact (eq_existT_curried
       ((mkCohReflRestrFramesBelowInf deps).2 i 0 Hi leR_O ε d.1)
       eq_refl).
   - destruct p; [now destruct (leR_O_contra Hq) |].
     rewrite 2 faceDownStep. cbv zeta.
     rewrite (belowPairStep deps.(_depsReflCohsSup)
       deps.(_extraDepsReflCohsSup) i Hi).
-    exact (f_equal
+    now exact (f_equal
       (fun y:
         {d': mkFrame (mkDepsRestr (depsCohs :=
           CohsOfReflCohsSup deps.(_depsReflCohsSup).(1)%depsreflcohssup)).(1) &T
@@ -281,7 +189,7 @@ Lemma faceDownAboveInf {p k} (deps: DepsReflCohs2 p k)
 Proof.
   revert p k deps q Hi Hq d c; induction i; intros p k deps q Hi Hq d c.
   - rewrite faceDownStep.
-    exact (f_equal
+    now exact (f_equal
       (fun y:
         {d': mkFrame (mkDepsRestr (depsCohs :=
           CohsOfReflCohsSup deps.(_depsReflCohsSup))).(1) &T
@@ -298,7 +206,7 @@ Proof.
     cbv zeta.
     rewrite (aboveTotalStep deps.(_depsReflCohsSup)
       deps.(_extraDepsReflCohsSup) i (Hi ↕ Hq)).
-    exact (f_equal
+    now exact (f_equal
       (fun y:
         {d': mkFrame (RestrOfReflCohsSup (mkDepsReflCohsSup deps.(1)%depsreflcohs2)) &T
           mkPainting (RestrExtOfReflCohsSup (mkDepsReflCohsSup deps.(1)%depsreflcohs2)) d'} =>
@@ -308,81 +216,103 @@ Proof.
       (IHi _ _ deps.(1)%depsreflcohs2 q Hi Hq d.1 (d.2; c))).
 Qed.
 
-(** The Above operation counts down from the last dimension, so the
-    presheaf index [i] corresponds to [n - i]. *)
-
-Definition dgnAbove (X: νDgnSets) n i (Hi: i <= n)
-  (x: dgnF0 X n): dgnF0 X n.+1 :=
-  (mkReflFrameAbove (dgnDepsAt X n) i Hi x.1 x.2;
-   (this (νDgnPack n.+1 X).2).2.1 i Hi x.1 x.2).
-
-Definition dgnMap (X: νDgnSets) n i (Hi: i <= n):
-  dgnF0 X n -> dgnF0 X n.+1 :=
-  dgnAbove X n (n - i) (sub_leR n i).
-
-Lemma dgnFaceDgnId (X: νDgnSets) n i (Hi: i <= n) (ε: arity)
-  (x: dgnF0 X n):
-  dgnFace X n i Hi ε (dgnMap X n i Hi x) = x.
+(** For a fixed frame path, equality of total cells identifies the fillers. *)
+Lemma totalSndEq {B : HSet} {P : B -> Type} {x y : B} {u : P x} {v : P y}
+  (e : x = y) (h : ((x; u) : {b : B &T P b}) = (y; v)) :
+  rew [P] e in u = v.
 Proof.
-  exact (faceDownAboveId (dgnDepsAt X n) (n - i) (sub_leR n i) ε x.1 x.2).
+  pose proof (projT2_eq h) as H.
+  now rewrite (B.(UIP) (h := projT1_eq h) (g := e)) in H.
 Qed.
 
-Lemma dgnFaceDgnSup (X: νDgnSets) n i (Hi: i <= n) j (Hj: j <= i)
-  (ε: arity) (x: dgnF0 X n.+1):
-  dgnFace X n.+1 i.+1 (⇑ Hi) ε
-    (dgnMap X n.+1 j (Hj ↕ (↑ Hi)) x) =
-  dgnMap X n j (Hj ↕ Hi) (dgnFace X n i Hi ε x).
+(** The matching equivalence detects equality of frames by their faces.
+    With a single face, this is layer extensionality. *)
+Lemma sameFrame n (X : Prefix n.+2) (x y : frame n.+1 X.1)
+  (h : forall i, i <= n -> forall a,
+    faceDown (top n X) (n - i) a x = faceDown (top n X) (n - i) a y) : x = y.
 Proof.
-  unfold dgnMap.
-  generalize (sub_leR n.+1 j).
-  rewrite (subSuccL (Hj ↕ Hi)). intro Hj'.
-  exact (faceDownAboveSup (dgnDeps2At X n) (n - i) (n - j)
-    (subAntitone Hj) (sub_leR n j) ε x.1 x.2).
+  destruct n as [|n].
+  - destruct x as [[] l], y as [[] m].
+    refine (= eq_refl; _). apply ext. intro a.
+    now exact (totalSndEq (B := frame 0 X.1.1) (P := fun z => Dom (X.1.2 z))
+      eq_refl (h 0 leR_O a)).
+  - apply (eqvInj (boundary n X.1)). unshelve refine (= _; _).
+    + apply functional_extensionality_dep. intro i. apply spropFunext. intro j.
+      apply functional_extensionality_dep. intro a.
+      rewrite (boundaryFace n X.1 (fun _ => hunit) (x; tt) i j a),
+        (boundaryFace n X.1 (fun _ => hunit) (y; tt) i j a).
+      now exact (h i j a).
+    + now apply compatibleUnique.
 Qed.
 
-Lemma dgnFaceDgnInf (X: νDgnSets) n i j (Hij: i <= j) (Hj: j <= n)
-  (ε: arity) (x: dgnF0 X n.+1):
-  dgnFace X n.+1 i (Hij ↕ (↑ Hj)) ε
-    (dgnMap X n.+1 j.+1 (⇑ Hj) x) =
-  dgnMap X n j Hj (dgnFace X n i (Hij ↕ Hj) ε x).
+Definition History n (X : Prefix n) := (νDgnSetAt n).(dgnPrefix) X.
+Definition previous n (X : Prefix n.+1) (R : History n.+1 X) :=
+  (νDgnSetAt n).(dgnStepData) X.1 R.1 X.2 R.2.
+Definition deps n (X : Prefix n.+2) (R : History n.+1 X.1) :=
+  dgnDepsReflCohsSupFromData _ _ X.2 (previous n X.1 R).
+Definition deps2 n (X : Prefix n.+3) (R : History n.+2 X.1) :=
+  dgnDepsReflCohs2FromData _ _ _ X.2 (previous n X.1.1 R.1) R.2.1 R.2.2.
+
+Definition Fillers n (X : Prefix n.+2) (R : History n.+1 X.1) :=
+  dgnHasReflFromData _ _ X.2 (previous n X.1 R).
+Definition Coherent n (X : Prefix n.+2) (R : History n.+1 X.1) (L : Fillers n X R) :=
+  dgnCohLFromData _ _ X.2 (previous n X.1 R) L.
+Definition LayerData n (X : Prefix n.+2) (R : History n.+1 X.1) :=
+  {L : Fillers n X R &T Coherent n X R L}.
+
+(** The indexed operation takes its distance from the last position,
+    while the presentation numbers positions from zero. *)
+Definition prescribed n (X : Prefix n.+2) (R : History n.+1 X.1)
+  i (j : i <= n) (x : cells n X.1) : frame n.+1 X.1 :=
+  mkReflFrameAbove (deps n X R) (n - i) (sub_leR n i) x.1 x.2.
+
+Definition insert n (X : Prefix n.+2) (R : History n.+1 X.1) (L : Fillers n X R) :
+  Deg n (cells n X.1) (cells n.+1 X) :=
+  fun i j x => (prescribed n X R i j x; L (n - i) (sub_leR n i) x.1 x.2).
+
+Definition last n (X : Prefix n.+2) (R : History n.+2 X) :=
+  insert n X R.1 R.2.1.
+
+Lemma insertId n (X : Prefix n.+2) (R : History n.+1 X.1) (L : Fillers n X R) :
+  Identity arity n (faces n X) (insert n X R L).
 Proof.
-  unfold dgnFace, νFaceFuel.
-  rewrite (subSuccL (Hij ↕ Hj)).
-  exact (faceDownAboveInf (dgnDeps2At X n) (n - i) (n - j)
-    (subAntitone Hij) (sub_leR n i) ε x.1 x.2).
+  intros q i a x.
+  now exact (faceDownAboveId (deps n X R) (n - q) (sub_leR n q) a x.1 x.2).
 Qed.
 
-Lemma dgnAboveAbove (X: νDgnSets) n q r (Hq: q <= r) (Hr: r <= n)
-  (x: dgnF0 X n):
-  dgnAbove X n.+1 r.+1 (⇑ Hr) (dgnAbove X n q (Hq ↕ Hr) x) =
-  dgnAbove X n.+1 q (Hq ↕ (↑ Hr)) (dgnAbove X n r Hr x).
+Section Pair.
+Context (n : nat) (X : Prefix n.+3) (R : History n.+2 X.1).
+Let d := last n X.1 R.
+
+Lemma prescribedBelow r q (j : r <= q) (i : q <= n) a (x : cells n.+1 X.1) :
+  faceDown (top n.+1 X) (n.+1 - r) a (prescribed n.+1 X R q.+1 (⇑ i) x) =
+  d q i (faces n X.1 r (j ↕ i) a x).
 Proof.
-  apply (eq_existT_curried
-    (((dgnDataAt X n.+1).(dgnDataCore).(cohReflAboveAboveFrames)
-      (this (νDgnPack n.+2 X).2).1).2 q r Hq Hr x.1 x.2)).
-  exact (((this (νDgnPack n.+2 X).2).2.2).2 q r Hq Hr x.1 x.2).
+  unfold faces. rewrite (subSuccL (j ↕ i)).
+  now exact (faceDownAboveInf (deps2 n X R) (n - r) (n - q)
+    (subAntitone j) (sub_leR n r) a x.1 x.2).
 Qed.
 
-Lemma dgnMapDgnMap (X: νDgnSets) n j i (Hji: j <= i) (Hi: i <= n)
-  (x: dgnF0 X n):
-  dgnMap X n.+1 j (Hji ↕ (↑ Hi)) (dgnMap X n i Hi x) =
-  dgnMap X n.+1 i.+1 (⇑ Hi) (dgnMap X n j (Hji ↕ Hi) x).
+Lemma prescribedAbove q (i : q <= n) r (j : r <= q) a (x : cells n.+1 X.1) :
+  faceDown (top n.+1 X) (n.+1 - q.+1) a (prescribed n.+1 X R r (j ↕ ↑ i) x) =
+  d r (j ↕ i) (faces n X.1 q i a x).
 Proof.
-  unfold dgnMap.
-  generalize (sub_leR n.+1 j).
-  rewrite (subSuccL (Hji ↕ Hi)). intro Hj.
-  exact (dgnAboveAbove X n (n - i) (n - j)
-    (subAntitone Hji) (sub_leR n j) x).
+  unfold prescribed. generalize (sub_leR n.+1 r).
+  rewrite (subSuccL (j ↕ i)). intro h.
+  now exact (faceDownAboveSup (deps2 n X R) (n - q) (n - r)
+    (subAntitone j) (sub_leR n r) a x.1 x.2).
 Qed.
 
-Definition gStructure (X: νDgnSets): νDgnStructure (underlyingPresheaf X) :=
-  Build_νDgnStructure (underlyingPresheaf X) (dgnMap X)
-    (dgnFaceDgnInf X) (dgnFaceDgnId X) (dgnFaceDgnSup X) (dgnMapDgnMap X).
+Lemma insertTwice (u : LayerData n.+1 X R) r q (j : r <= q) (i : q <= n) x :
+  insert n.+1 X R u.1 r (j ↕ ↑ i) (d q i x) =
+  insert n.+1 X R u.1 q.+1 (⇑ i) (d r (j ↕ i) x).
+Proof.
+  unfold insert, prescribed. generalize (sub_leR n.+1 r).
+  rewrite (subSuccL (j ↕ i)). intro h.
+  refine (= ((previous n.+1 X.1 R).(dgnDataCore).(cohReflAboveAboveFrames) X.2).2
+    (n - q) (n - r) (subAntitone j) (sub_leR n r) x.1 x.2; _).
+  now exact (u.2.2 (n - q) (n - r) (subAntitone j) (sub_leR n r) x.1 x.2).
+Qed.
+End Pair.
 
-Definition g (X: νDgnSets): νDgnSetPresentation arity :=
-  (underlyingPresheaf X; gStructure X).
-
-End PresheafOfνDgnSet.
-
-Module PresheafOfνDgnSetSimplicial := PresheafOfνDgnSet SimplicialLayer.
-Module PresheafOfνDgnSetCubical := PresheafOfνDgnSet CubicalLayer.
+End Boundary.
