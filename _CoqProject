@@ -112,6 +112,7 @@ theories/Lib/Logic.v
 theories/Lib/Nat.v
 theories/Lib/NatLemmas.v
 theories/Lib/Notation.v
+theories/Lib/Replacement.v
 theories/Lib/RewLemmas.v
 theories/Lib/SequentialLimit.v
 theories/Lib/SigT.v
